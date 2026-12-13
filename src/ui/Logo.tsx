@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { di } from '../nucleo/idioma';
 
 /**
  * El emblema: cinco aros entrelazados en corona, como una guirnalda de Navidad,
@@ -43,7 +44,7 @@ export function Logo({ tamano = 96, dibujar = false, fondo = '#fff', negro, clas
 }) {
   const color = (i: number) => (i === 2 && negro ? negro : COLORES[i]);
   return (
-    <svg viewBox="0 0 120 120" width={tamano} height={tamano} className={className} role="img" aria-label="Emblema de las Olimpiadas Basapaga" fill="none">
+    <svg viewBox="0 0 120 120" width={tamano} height={tamano} className={className} role="img" aria-label={di('Emblema de las Olimpiadas Basapaga', 'Basapaga Olinpiaden ikurra')} fill="none">
       {centros.map((_, i) => {
         const d = `${arco(i, -Math.PI / 2, Math.PI / 2)} ${arco(i, Math.PI / 2, Math.PI * 1.5).replace(/^M \S+ \S+ /, '')}`;
         return (

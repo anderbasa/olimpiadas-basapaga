@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { animate, motion, useMotionValue, usePresence, useReducedMotion, useTransform } from 'motion/react';
 import { IcoCerrar } from './iconos';
 import { Pulsable } from './basicos';
+import { di } from '../nucleo/idioma';
 
 const goma = (exceso: number, alto: number) => (exceso * alto * 0.55) / (alto + 0.55 * Math.abs(exceso));
 
@@ -107,7 +108,7 @@ export function Hoja({ titulo, alCerrar, children }: { titulo: string; alCerrar:
         <div className="asa" />
         <header className="hoja-cabeza">
           <h2>{titulo}</h2>
-          <Pulsable className="redondo" aria-label="Cerrar" onClick={alCerrar}><IcoCerrar /></Pulsable>
+          <Pulsable className="redondo" aria-label={di('Cerrar', 'Itxi')} onClick={alCerrar}><IcoCerrar /></Pulsable>
         </header>
         <div ref={cuerpo} className="hoja-cuerpo">{children}</div>
       </motion.div>

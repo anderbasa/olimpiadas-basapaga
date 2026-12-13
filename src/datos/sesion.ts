@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { IDS, type AtletaId, type TipoPropuesta } from '../nucleo/tipos';
+import { idioma } from '../nucleo/idioma';
 
 /** Preferencias guardadas en este dispositivo. */
 const oyentes = new Set<() => void>();
@@ -30,7 +31,7 @@ window.addEventListener('hashchange', recogerEnlace);
 
 const base = new URL(import.meta.env.BASE_URL, location.origin).href;
 export const enlaceMovil = (codigo: string) => `${base}#${codigo}`;
-export const enlaceTv = (codigo: string) => `${base}tv/#${codigo}`;
+export const enlaceTv = (codigo: string) => `${base}tv/${idioma === 'es' ? '?idioma=es' : ''}#${codigo}`;
 /** Deja siempre el código en la dirección: así "Añadir a pantalla de inicio" en iPhone lo conserva. */
 export const fijarEnlace = (codigo: string) => {
   if (location.hash.slice(1) !== codigo) history.replaceState(history.state, '', `${location.pathname}${location.search}#${codigo}`);

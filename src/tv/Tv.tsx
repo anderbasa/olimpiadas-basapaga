@@ -16,6 +16,7 @@ import { Avatar, Boton, Contador, Flecha, Medalla, REBOTE, X2 } from '../ui/basi
 import { confeti } from '../ui/confeti';
 import { activarSonido, tocar } from '../ui/fanfarria';
 import { Logo } from '../ui/Logo';
+import { di } from '../nucleo/idioma';
 
 export function Tv() {
   const codigo = useCodigo();
@@ -23,7 +24,7 @@ export function Tv() {
   return (
     <MotionConfig reducedMotion="user">
       {configurado && codigo ? <ProveedorAlmacen key={codigo} codigo={codigo}><Emision /></ProveedorAlmacen>
-        : <Carta emoji="📺" titulo="Sin señal">{configurado ? 'Abre el enlace de la tele que sale en la app, en Más → Modo TV.' : 'Falta conectar Firebase.'}</Carta>}
+        : <Carta emoji="📺" titulo={di('Sin señal', 'Seinalerik ez')}>{configurado ? di('Abre el enlace de la tele que sale en la app, en Más → Modo TV.', 'Ireki aplikazioan agertzen den telebistako esteka: Gehiago → Telebista modua.') : di('Falta conectar Firebase.', 'Firebase konektatzea falta da.')}</Carta>}
     </MotionConfig>
   );
 }
@@ -35,8 +36,8 @@ const Carta = ({ emoji, titulo, children }: { emoji: string; titulo: string; chi
 function Emision() {
   const carga = useCarga();
   if (carga.tipo === 'cargando') return <div className="tv"><div /><div className="tv-vacio"><motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.4, repeat: Infinity }}><Logo tamano="14rem" /></motion.div></div><div /></div>;
-  if (carga.tipo !== 'listo') return <Carta emoji="📡" titulo="Se ha perdido la señal">Comprueba el enlace y la conexión.</Carta>;
-  if (!carga.almacen.datos.sala.configurada) return <Carta emoji="🚧" titulo="El estadio está en obras">La organización está presentando a los atletas.</Carta>;
+  if (carga.tipo !== 'listo') return <Carta emoji="📡" titulo={di('Se ha perdido la señal', 'Seinalea galdu da')}>{di('Comprueba el enlace y la conexión.', 'Egiaztatu esteka eta konexioa.')}</Carta>;
+  if (!carga.almacen.datos.sala.configurada) return <Carta emoji="🚧" titulo={di('El estadio está en obras', 'Estadioa obretan dago')}>{di('La organización está presentando a los atletas.', 'Antolakuntza atletak aurkezten ari da.')}</Carta>;
   return <Directo />;
 }
 
@@ -67,7 +68,7 @@ function Directo() {
       <div className="tv">
         <Logo className="tv-aros" fondo="transparent" tamano="46rem" />
         <header className="tv-cab">
-          <div className="tv-marca"><Logo fondo="#f2f4f9" /><span>Olimpiadas<br />Basapaga</span></div>
+          <div className="tv-marca"><Logo fondo="#f2f4f9" /><span>{di(<>Olimpiadas<br />Basapaga</>, <>Basapaga<br />Olinpiadak</>)}</span></div>
           <CuentaTv />
         </header>
         <Rotacion pausada={!!suceso || enCeremonia} />
@@ -75,7 +76,7 @@ function Directo() {
           {suceso && !enCeremonia && <Rotulo key={`${suceso.resultado.id}${suceso.resultado.editado ?? ''}`} s={suceso} alAcabar={() => setCola((c) => c.slice(1))} />}
         </AnimatePresence>
         {!suceso && !enCeremonia && <LogroTv />}
-        {!listo && !suceso && <Boton tono="gris" className="tv-boton" onClick={async () => { setListo(true); await activarSonido(); tocar('puesto'); try { await document.documentElement.requestFullscreen(); } catch { /* ya lo está */ } }}>Sonido y pantalla completa</Boton>}
+        {!listo && !suceso && <Boton tono="gris" className="tv-boton" onClick={async () => { setListo(true); await activarSonido(); tocar('puesto'); try { await document.documentElement.requestFullscreen(); } catch { /* ya lo está */ } }}>{di('Sonido y pantalla completa', 'Soinua eta pantaila osoa')}</Boton>}
       </div>
       <AnimatePresence>{enCeremonia && <Ceremonia key={`c${listo}`} tele c={s.ceremonia!} paso={s.ceremonia!.paso} />}</AnimatePresence>
     </>
@@ -86,11 +87,11 @@ function CuentaTv() {
   const { datos } = useAlmacen();
   const p = plazo(useAhora());
   const dos = (n: number) => `${n}`.padStart(2, '0');
-  if (datos.sala.fase === 'fin') return <div className="tv-cuenta"><b>Olimpiadas terminadas</b></div>;
-  if (p.terminado || datos.sala.cierre) return <div className="tv-cuenta"><b>¡Han llegado los Reyes!</b></div>;
+  if (datos.sala.fase === 'fin') return <div className="tv-cuenta"><b>{di('Olimpiadas terminadas', 'Olinpiadak amaituta')}</b></div>;
+  if (p.terminado || datos.sala.cierre) return <div className="tv-cuenta"><b>{di('¡Han llegado los Reyes!', 'Iritsi dira Erregeak!')}</b></div>;
   return (
-    <div className="tv-cuenta"><span className="t">Faltan para Reyes</span>
-      <div>{([[`${p.dias}`, 'días'], [dos(p.horas), 'horas'], [dos(p.minutos), 'min'], [dos(p.segundos), 'seg']]).map(([n, t]) => <div key={t}><b>{n}</b><span>{t}</span></div>)}</div>
+    <div className="tv-cuenta"><span className="t">{di('Faltan para Reyes', 'Errege egunera arte')}</span>
+      <div>{([[`${p.dias}`, di('días', 'egun')], [dos(p.horas), di('horas', 'ordu')], [dos(p.minutos), 'min'], [dos(p.segundos), 'seg']]).map(([n, t]) => <div key={t}><b>{n}</b><span>{t}</span></div>)}</div>
     </div>
   );
 }
@@ -148,7 +149,7 @@ function RankingTv() {
   const flechas = s.flechas[provisional ? 'directo' : 'oficial'];
   return (
     <>
-      <h1>Ranking{provisional && <small>Provisional, con pruebas a medias</small>}</h1>
+      <h1>{di('Ranking', 'Sailkapena')}{provisional && <small>{di('Provisional, con pruebas a medias', 'Behin-behinekoa, probak amaitu gabe')}</small>}</h1>
       <div className="tv-filas">
         {gral.filas.map((f) => {
           const a = s.atleta(f.atleta);
@@ -172,7 +173,7 @@ function MedalleroTv() {
   const s = useAlmacen();
   return (
     <>
-      <h1>Medallero</h1>
+      <h1>{di('Medallero', 'Dominak')}</h1>
       <div className="tv-filas">
         {s.medallero.map((f) => (
           <motion.div key={f.atleta} layout="position" transition={{ type: 'spring', bounce: 0.2, duration: 0.9 }}>
@@ -197,8 +198,8 @@ function UltimosTv() {
   const ultimos = [...s.datos.resultados].sort((a, b) => b.creado - a.creado).slice(0, 4);
   return (
     <>
-      <h1>Últimos resultados</h1>
-      {!ultimos.length ? <div className="tv-vacio"><div>📜</div><b>La historia está por escribir</b>Aquí saldrá el primer resultado.</div> : (
+      <h1>{di('Últimos resultados', 'Azken emaitzak')}</h1>
+      {!ultimos.length ? <div className="tv-vacio"><div>📜</div><b>{di('La historia está por escribir', 'Historia idazteko dago')}</b>{di('Aquí saldrá el primer resultado.', 'Hemen agertuko da lehen emaitza.')}</div> : (
         <div className="tv-rejilla">
           {ultimos.map((r) => {
             const pc = s.prueba(r.prueba);
@@ -224,15 +225,15 @@ function ProximosTv() {
   const todos = pendientes(s);
   return (
     <>
-      <h1>Próximos partidos{todos.length > 6 && <small>y {todos.length - 6} más</small>}</h1>
-      {!todos.length ? <div className="tv-vacio"><div>🏁</div><b>Está todo jugado</b>Solo falta repartir gloria y fregar los platos.</div> : (
+      <h1>{di('Próximos partidos', 'Hurrengo partidak')}{todos.length > 6 && <small>{di(`y ${todos.length - 6} más`, `eta beste ${todos.length - 6 === 1 ? 'bat' : todos.length - 6}`)}</small>}</h1>
+      {!todos.length ? <div className="tv-vacio"><div>🏁</div><b>{di('Está todo jugado', 'Dena jokatuta dago')}</b>{di('Solo falta repartir gloria y fregar los platos.', 'Loria banatzea eta ontziak garbitzea baino ez da falta.')}</div> : (
         <div className="tv-rejilla">
           {todos.slice(0, 6).map((x) => (
             <div key={x.clave} className="tv-carta">
-              <div className="cab"><span style={{ fontSize: '1.7rem' }}>{x.pc.prueba.emoji}</span>{x.pc.prueba.nombre}{x.pc.prueba.desempate && <span className="etiqueta rojo" style={{ fontSize: '1rem', height: '1.8rem' }}>Desempate</span>}
+              <div className="cab"><span style={{ fontSize: '1.7rem' }}>{x.pc.prueba.emoji}</span>{x.pc.prueba.nombre}{x.pc.prueba.desempate && <span className="etiqueta rojo" style={{ fontSize: '1rem', height: '1.8rem' }}>{di('Desempate', 'Desenpatea')}</span>}
                 {x.pc.prueba.comodines.filter((a) => x.jugadores.includes(a)).map((a) => <X2 key={a}> {s.atleta(a).nombre}</X2>)}</div>
-              {x.duelo ? <div className="partido"><Nombre id={x.duelo[0]} /><span className="versus">contra</span><Nombre id={x.duelo[1]} /></div>
-                : <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center' }}>{x.jugadores.map((a) => <Avatar key={a} id={a} t="4rem" />)}<span className="suave" style={{ marginLeft: '0.6rem' }}>Todos a la vez</span></div>}
+              {x.duelo ? <div className="partido"><Nombre id={x.duelo[0]} /><span className="versus">{di('contra', 'kontra')}</span><Nombre id={x.duelo[1]} /></div>
+                : <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center' }}>{x.jugadores.map((a) => <Avatar key={a} id={a} t="4rem" />)}<span className="suave" style={{ marginLeft: '0.6rem' }}>{di('Todos a la vez', 'Denak batera')}</span></div>}
             </div>
           ))}
         </div>
@@ -246,9 +247,9 @@ function VotacionTv() {
   const votos = s.participacion.filter((p) => p.accion === 'vota');
   return (
     <>
-      <h1>Votación abierta</h1>
-      <div className="tv-vacio"><div>🗳️</div><b>¿Premio para quien gane? ¿Castigo para quien pierda?</b>
-        <span>Vota desde el móvil, en Más → Premio y castigo.</span>
+      <h1>{di('Votación abierta', 'Bozketa irekita')}</h1>
+      <div className="tv-vacio"><div>🗳️</div><b>{di('¿Premio para quien gane? ¿Castigo para quien pierda?', 'Saria irabazlearentzat? Zigorra azkenarentzat?')}</b>
+        <span>{di('Vota desde el móvil, en Más → Premio y castigo.', 'Bozkatu mugikorretik: Gehiago → Saria eta zigorra.')}</span>
         <div style={{ display: 'flex', gap: '1.4rem', marginTop: '1rem' }}>
           {s.datos.atletas.map((a) => { const n = votos.filter((v) => v.atleta === a.id).length; return <motion.span key={a.id} animate={{ opacity: n === 2 ? 1 : 0.3 + n * 0.25, scale: n === 2 ? 1 : 0.88 }}><Avatar id={a.id} t="7.5rem" /></motion.span>; })}
         </div></div>
@@ -263,7 +264,7 @@ function CampeonTv() {
     <>
       <span />
       <div className="tv-vacio"><motion.span initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={REBOTE}><Avatar id={a.id} t="19rem" /></motion.span>
-        <b style={{ fontSize: '6rem' }}>{a.nombre}</b>{campeon(a)} de las Olimpiadas Basapaga</div>
+        <b style={{ fontSize: '6rem' }}>{a.nombre}</b>{campeon(a)}</div>
     </>
   );
 }
@@ -288,11 +289,11 @@ function Rotulo({ s: { tipo, resultado: r }, alAcabar }: { s: Suceso; alAcabar: 
       {colores.map((k, i) => <motion.div key={k} className="banda" style={{ background: k, skewX: -14 }} initial={{ x: '120vw' }} animate={{ x: `${i * 1.9 - 6}rem` }} transition={{ type: 'spring', bounce: 0, duration: 0.75, delay: i * 0.075 }} />)}
       <Logo className="rotulo-aros" fondo="#0c1838" negro="#e6ecf8" tamano="40rem" />
       <div className="dentro">
-        <motion.div className="prueba" {...entra(0.5)}>{pc?.prueba.emoji} {pc?.prueba.nombre}{tipo === 'corregido' && ': el VAR corrige'}{pc?.prueba.desempate && ': desempate'}</motion.div>
+        <motion.div className="prueba" {...entra(0.5)}>{pc?.prueba.emoji} {pc?.prueba.nombre}{tipo === 'corregido' && di(': el VAR corrige', ': VARak zuzendu du')}{pc?.prueba.desempate && di(': desempate', ': desenpatea')}</motion.div>
         {r.clase === 'duelo' ? (
           <div className="duelo">
             {r.jugadores.map((a, i) => [
-              i === 1 && <motion.span key="t" className="tanteo" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', bounce: 0.5, duration: 0.8, delay: 0.95 }}>{r.marcador ? r.marcador.join('-') : r.ganador === 'tablas' ? '½' : 'gana'}</motion.span>,
+              i === 1 && <motion.span key="t" className="tanteo" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', bounce: 0.5, duration: 0.8, delay: 0.95 }}>{r.marcador ? r.marcador.join('-') : r.ganador === 'tablas' ? '½' : di('gana', 'garaile')}</motion.span>,
               <motion.div key={a} initial={{ x: i ? 300 : -300, opacity: 0 }} animate={{ x: 0, opacity: r.ganador === 'tablas' || r.ganador === a ? 1 : 0.6, scale: r.ganador === a ? 1.1 : r.ganador === 'tablas' ? 1 : 0.88 }} transition={{ ...REBOTE, delay: 0.6 }} style={{ order: !r.marcador && r.ganador !== 'tablas' ? (r.ganador === a ? -1 : 1) : i * 2 - 1 }}>
                 <Avatar id={a} t="14rem" />{s.atleta(a).nombre}
               </motion.div>,
@@ -320,7 +321,7 @@ function LogroTv() {
       {actual && l && (
         <motion.div key={`${actual.atleta}${actual.logro}`} className="pop-logro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <motion.div className="tarjeta" initial={{ scale: 0.4, y: 100 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.8 }} transition={{ type: 'spring', bounce: 0.42, duration: 0.7 }}>
-            <p className="suave" style={{ fontSize: '1.4rem', fontWeight: 600, marginBottom: '1.2rem' }}>Logro desbloqueado</p>
+            <p className="suave" style={{ fontSize: '1.4rem', fontWeight: 600, marginBottom: '1.2rem' }}>{di('Logro desbloqueado', 'Lorpen berria')}</p>
             <span className={`insignia brilla c-${l.color}`} style={{ '--t': '13rem', margin: '0 auto' } as never}>{l.emoji}</span>
             <h2>{l.nombre}</h2>
             <div className="fila" style={{ justifyContent: 'center', gap: '1rem', margin: '1rem 0', fontSize: '2rem', fontWeight: 720 }}><Avatar id={actual.atleta} t="3.6rem" />{atleta(actual.atleta).nombre}</div>

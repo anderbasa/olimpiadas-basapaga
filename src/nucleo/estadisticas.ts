@@ -1,5 +1,6 @@
 import { participantesDe, type PruebaCalculada } from './clasificacion';
 import { IDS, type AtletaId, type Datos, type Duelo, type Marcador } from './tipos';
+import { di } from './idioma';
 
 export interface Rachas {
   victorias: number;
@@ -34,9 +35,9 @@ export function rachas(d: Datos, a: AtletaId): Rachas {
 
 /** La racha que merece la pena enseñar, si la hay. */
 export function rachaDestacada(r: Rachas): { texto: string; emoji: string; tipo: 'buena' | 'mala' } | null {
-  if (r.victorias >= 2) return { texto: `${r.victorias} victorias seguidas`, emoji: '🔥', tipo: 'buena' };
-  if (r.derrotas >= 2) return { texto: `Racha negra: ${r.derrotas} derrotas`, emoji: '🐈‍⬛', tipo: 'mala' };
-  if (r.sinPerder >= 3) return { texto: `${r.sinPerder} partidos sin perder`, emoji: '🛡️', tipo: 'buena' };
+  if (r.victorias >= 2) return { texto: di(`${r.victorias} victorias seguidas`, `${r.victorias} irabazi segidan`), emoji: '🔥', tipo: 'buena' };
+  if (r.derrotas >= 2) return { texto: di(`${r.derrotas} derrotas seguidas`, `${r.derrotas} porrot segidan`), emoji: '🐈‍⬛', tipo: 'mala' };
+  if (r.sinPerder >= 3) return { texto: di(`${r.sinPerder} sin perder`, `${r.sinPerder} galdu gabe`), emoji: '🛡️', tipo: 'buena' };
   return null;
 }
 

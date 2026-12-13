@@ -5,20 +5,21 @@ import { aFavorYEnContra, pruebaFavorita, rachaDestacada, rachas } from '../nucl
 import { comodines } from '../nucleo/general';
 import { LOGROS, type Logro } from '../nucleo/logros';
 import { IDS, type AtletaId } from '../nucleo/tipos';
-import { fechaRelativa, ordinal, plural, puntos, UNIDAD } from '../nucleo/texto';
+import { fechaRelativa, MEDALLA, ordinal, plural, puntos, UNIDAD } from '../nucleo/texto';
 import { Avatar, Contador, Emoji, Medalla, Pulsable, Seccion, Segmentos, Tarjeta, Vacio, X2 } from '../ui/basicos';
 import { IcoSeguir } from '../ui/iconos';
 import { Pantalla, useNav } from '../ui/navegacion';
+import { di } from '../nucleo/idioma';
 
 let vistaRecordada: 'atletas' | 'logros' = 'atletas';
 export function Atletas() {
   const [vista, setVista] = useState(vistaRecordada);
   const { logros } = useAlmacen();
   return (
-    <Pantalla titulo={vista === 'atletas' ? 'Atletas' : 'Logros'}
-      subtitulo={vista === 'atletas' ? 'La delegación Basapaga al completo' : `${LOGROS.filter((l) => logros.some((x) => x.logro === l.id)).length} de ${LOGROS.length} desbloqueados`}>
+    <Pantalla titulo={vista === 'atletas' ? di('Atletas', 'Atletak') : di('Logros', 'Lorpenak')}
+      subtitulo={vista === 'atletas' ? di('La delegación Basapaga al completo', 'Basapaga ordezkaritza osoa') : di(`${LOGROS.filter((l) => logros.some((x) => x.logro === l.id)).length} de ${LOGROS.length} desbloqueados`, `${LOGROS.length} lorpenetatik ${LOGROS.filter((l) => logros.some((x) => x.logro === l.id)).length} eskuratuta`)}>
       <div style={{ marginBottom: 16 }}>
-        <Segmentos etiqueta="Atletas o logros" valor={vista} alCambiar={(v) => { vistaRecordada = v; setVista(v); }} opciones={[{ id: 'atletas', texto: 'Atletas' }, { id: 'logros', texto: 'Logros' }]} />
+        <Segmentos etiqueta={di('Atletas o logros', 'Atletak edo lorpenak')} valor={vista} alCambiar={(v) => { vistaRecordada = v; setVista(v); }} opciones={[{ id: 'atletas', texto: di('Atletas', 'Atletak') }, { id: 'logros', texto: di('Logros', 'Lorpenak') }]} />
       </div>
       {vista === 'atletas' ? <Delegacion /> : <Vitrina />}
     </Pantalla>
@@ -44,10 +45,10 @@ function Delegacion() {
                 <b className="corta" style={{ display: 'block', fontSize: '1.5rem', fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1.1 }}>{at.nombre}</b>
                 {at.apodo && <span className="suave corta" style={{ display: 'block' }}>«{at.apodo}»</span>}
                 <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 9 }}>
-                  <span className="etiqueta">{f.puntos ? `${ordinal(f.puesto)} · ${puntos(f.puntos)} pts` : 'Sin puntos aún'}</span>
-                  {total > 0 && <span className="etiqueta">{plural(total, 'medalla', 'medallas')}</span>}
-                  {disponibles > 0 && <X2> sin usar</X2>}
-                  {racha && <span className={`etiqueta ${racha.tipo === 'buena' ? 'verde' : 'rojo'}`}>{racha.emoji} {racha.tipo === 'buena' ? racha.texto : 'Racha negra'}</span>}
+                  <span className="etiqueta">{f.puntos ? di(`${ordinal(f.puesto)} · ${puntos(f.puntos)} pts`, `${ordinal(f.puesto)} · ${puntos(f.puntos)} puntu`) : di('Sin puntos aún', 'Punturik ez oraindik')}</span>
+                  {total > 0 && <span className="etiqueta">{plural(total, 'medalla', 'medallas', 'domina')}</span>}
+                  {disponibles > 0 && <X2> {di('sin usar', 'erabili gabe')}</X2>}
+                  {racha && <span className={`etiqueta ${racha.tipo === 'buena' ? 'verde' : 'rojo'}`}>{racha.emoji} {racha.tipo === 'buena' ? racha.texto : di('Racha negra', 'Bolada txarra')}</span>}
                 </span>
               </span>
             </Pulsable>
@@ -73,7 +74,7 @@ function DetalleLogro({ l }: { l: Logro }) {
         <div className="carta lista" style={{ textAlign: 'left' }}>
           {suyos.map((x) => <div key={x.atleta} className="fila"><Avatar id={x.atleta} t={38} /><b className="crece corta">{atleta(x.atleta).nombre}</b><span className="mini suave">{fechaRelativa(x.cuando, ahora())}</span></div>)}
         </div>
-      ) : <p className="suave">Nadie lo tiene todavía. Está esperando dueño.</p>}
+      ) : <p className="suave">{di('Nadie lo tiene todavía. Está esperando dueño.', 'Oraindik ez dauka inork. Jabearen zain dago.')}</p>}
     </div>
   );
 }
@@ -122,53 +123,53 @@ export function Perfil({ id }: { id: AtletaId }) {
       </div>
 
       <Tarjeta className="cifras" style={{ padding: '16px 4px', marginTop: 18 }}>
-        <div><b>{f.puntos ? ordinal(f.puesto) : '–'}</b><span>ranking</span></div>
-        <div><b><Contador valor={f.puntos} /></b><span>puntos</span></div>
-        {(['oro', 'plata', 'bronce'] as const).map((m, i) => <div key={m}><b style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 5 }}><Medalla tipo={m} t={22} retraso={i * 0.3} />{f.medallas[m]}</b><span>{m}</span></div>)}
+        <div><b>{f.puntos ? ordinal(f.puesto) : '–'}</b><span>{di('ranking', 'postua')}</span></div>
+        <div><b><Contador valor={f.puntos} /></b><span>{di('puntos', 'puntu')}</span></div>
+        {(['oro', 'plata', 'bronce'] as const).map((m, i) => <div key={m}><b style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 5 }}><Medalla tipo={m} t={22} retraso={i * 0.3} />{f.medallas[m]}</b><span>{MEDALLA[m].toLowerCase()}</span></div>)}
       </Tarjeta>
 
       {(cs.ganados.length > 0 || cs.usados.length > 0) && (
         <>
-          <Seccion titulo="Comodines" />
+          <Seccion titulo={di('Comodines', 'Komodinak')} />
           <Tarjeta i={1} className="rellena pila">
-            <div className="fila"><X2 /><span className="crece">{cs.disponibles > 0 ? `Le ${cs.disponibles === 1 ? 'queda 1 comodín' : `quedan ${cs.disponibles} comodines`} por colocar` : 'Todos sus comodines están en juego'}</span></div>
-            {cs.usados.map((p) => <div key={p.id} className="fila"><Emoji t={34}>{p.emoji}</Emoji><span className="crece">Puntos dobles en <b>{p.nombre}</b></span></div>)}
-            <p className="mini suave">Por no jugar a: {cs.ganados.map((p) => p.nombre).join(', ')}.</p>
+            <div className="fila"><X2 /><span className="crece">{cs.disponibles > 0 ? di(`Le ${cs.disponibles === 1 ? 'queda 1 comodín' : `quedan ${cs.disponibles} comodines`} por colocar`, cs.disponibles === 1 ? 'Komodin bat dauka jartzeko' : `${cs.disponibles} komodin dauzka jartzeko`) : di('Todos sus comodines están en juego', 'Bere komodin guztiak jokoan daude')}</span></div>
+            {cs.usados.map((p) => <div key={p.id} className="fila"><Emoji t={34}>{p.emoji}</Emoji><span className="crece">{di('Puntos dobles en', 'Puntu bikoitzak:')} <b>{p.nombre}</b></span></div>)}
+            <p className="mini suave">{di('Por no jugar a:', 'Hauetan ez jokatzeagatik:')} {cs.ganados.map((p) => p.nombre).join(', ')}.</p>
           </Tarjeta>
         </>
       )}
 
-      <Seccion titulo="Rachas" />
+      <Seccion titulo={di('Rachas', 'Boladak')} />
       <Tarjeta i={2} className="rellena pila">
         {r.ultimos.length ? (
           <>
-            <div className="fila"><span className="forma">{r.ultimos.map((x, i) => <i key={i} className={x} aria-label={x === 'V' ? 'Victoria' : x === 'E' ? 'Empate' : 'Derrota'}>{x}</i>)}</span>
-              <span className="crece" style={{ fontWeight: 650, textAlign: 'right' }}>{racha ? `${racha.emoji} ${racha.texto}` : 'Sin racha ahora mismo'}</span></div>
+            <div className="fila"><span className="forma">{r.ultimos.map((x, i) => <i key={i} className={x} aria-label={x === 'V' ? di('Victoria', 'Garaipena') : x === 'E' ? di('Empate', 'Berdinketa') : di('Derrota', 'Porrota')}>{di(x, { V: 'I', E: 'B', D: 'G' }[x])}</i>)}</span>
+              <span className="crece" style={{ fontWeight: 650, textAlign: 'right' }}>{racha ? `${racha.emoji} ${racha.texto}` : di('Sin racha ahora mismo', 'Boladarik ez une honetan')}</span></div>
             <div className="cifras" style={{ paddingTop: 4 }}>
-              <div><b>{r.mejorVictorias}</b><span>victorias seguidas</span></div>
-              <div><b>{r.mejorSinPerder}</b><span>sin perder</span></div>
-              <div><b>{r.peorDerrotas}</b><span>peor racha negra</span></div>
+              <div><b>{r.mejorVictorias}</b><span>{di('victorias seguidas', 'garaipen jarraian')}</span></div>
+              <div><b>{r.mejorSinPerder}</b><span>{di('sin perder', 'galdu gabe')}</span></div>
+              <div><b>{r.peorDerrotas}</b><span>{di('peor racha negra', 'bolada txarrena')}</span></div>
             </div>
           </>
-        ) : <p className="suave">Todavía no ha jugado ningún uno contra uno. Se reserva.</p>}
+        ) : <p className="suave">{di('Todavía no ha jugado ningún uno contra uno. Se reserva.', 'Oraindik ez du buruz buruko partidarik jokatu. Indarrak gordetzen ari da.')}</p>}
       </Tarjeta>
 
-      <Seccion titulo="Logros"><span className="suave mini">{suyos.length} de {LOGROS.length}</span></Seccion>
+      <Seccion titulo={di('Logros', 'Lorpenak')}><span className="suave mini">{di(`${suyos.length} de ${LOGROS.length}`, `${suyos.length}/${LOGROS.length}`)}</span></Seccion>
       {suyos.length ? (
         <div className="logros">
           {suyos.map((x, i) => { const l = LOGROS.find((y) => y.id === x.logro)!; return (
             <Tarjeta key={l.id} i={i}><Pulsable className="logro" hundir={0.94} onClick={() => nav.abrirHoja(l.nombre, <DetalleLogro l={l} />)}><Insignia l={l} si />{l.nombre}</Pulsable></Tarjeta>
           ); })}
         </div>
-      ) : <Tarjeta><Vacio emoji="🗄️" titulo="Vitrina impoluta">Limpia, brillante y vacía.</Vacio></Tarjeta>}
+      ) : <Tarjeta><Vacio emoji="🗄️" titulo={di('Vitrina impoluta', 'Bitrina garbi-garbia')}>{di('Limpia, brillante y vacía.', 'Garbia, distiratsua eta hutsa.')}</Vacio></Tarjeta>}
 
-      <Seccion titulo="Números" />
+      <Seccion titulo={di('Números', 'Zenbakiak')} />
       <Tarjeta i={3} className="lista">
-        <div className="fila"><span className="crece suave">Prueba favorita</span><b>{favorita ? `${favorita.prueba.emoji} ${favorita.prueba.nombre}` : 'Por descubrir'}</b></div>
-        {[...balance].map(([m, b]) => <div key={m} className="fila"><span className="crece suave">{UNIDAD[m].nombre} a favor y en contra</span><b className="num">{puntos(b.favor)} / {puntos(b.contra)}</b></div>)}
+        <div className="fila"><span className="crece suave">{di('Prueba favorita', 'Proba kuttuna')}</span><b>{favorita ? `${favorita.prueba.emoji} ${favorita.prueba.nombre}` : di('Por descubrir', 'Ikusteko dago')}</b></div>
+        {[...balance].map(([m, b]) => <div key={m} className="fila"><span className="crece suave">{di(`${UNIDAD[m].nombre} a favor y en contra`, `${UNIDAD[m].nombre}, alde eta kontra`)}</span><b className="num">{puntos(b.favor)} / {puntos(b.contra)}</b></div>)}
       </Tarjeta>
 
-      <Seccion titulo="Pruebas" />
+      <Seccion titulo={di('Pruebas', 'Probak')} />
       <Tarjeta i={4} className="lista">
         {jugadas.map((pc) => {
           const suya = pc.clasificacion.find((x) => x.atleta === id);
@@ -176,12 +177,12 @@ export function Perfil({ id }: { id: AtletaId }) {
           return (
             <Pulsable key={pc.prueba.id} hundir={0.98} className="opcion" onClick={() => nav.abrir({ tipo: 'prueba', id: pc.prueba.id })}>
               <Emoji>{pc.prueba.emoji}</Emoji>
-              <span className="crece corta" style={{ fontWeight: 600 }}>{pc.prueba.nombre}</span>
+              <span className="crece" style={{ fontWeight: 600 }}>{pc.prueba.nombre}</span>
               {pc.prueba.comodines.includes(id) && <X2 />}
-              {exento ? <span className="etiqueta">Exento</span>
-                : pc.estado === 'cerrada' && suya ? <><b className="num">{puntos(suya.base + suya.extra)} pts</b>{suya.medalla ? <Medalla tipo={suya.medalla} t={26}>{suya.puesto}</Medalla> : <Medalla tipo="vacia" t={26}>{suya.puesto}</Medalla>}</>
-                  : pc.estado === 'anulada' ? <span className="etiqueta">Anulada</span>
-                    : <span className="mini suave">{suya?.pj ? `${ordinal(suya.puesto)} provisional` : 'Por jugar'}</span>}
+              {exento ? <span className="etiqueta">{di('Exento', 'Libre')}</span>
+                : pc.estado === 'cerrada' && suya ? <><b className="num">{puntos(suya.base + suya.extra)} {di('pts', 'ptu')}</b>{suya.medalla ? <Medalla tipo={suya.medalla} t={26}>{suya.puesto}</Medalla> : <Medalla tipo="vacia" t={26}>{suya.puesto}</Medalla>}</>
+                  : pc.estado === 'anulada' ? <span className="etiqueta">{di('Anulada', 'Baliogabea')}</span>
+                    : <span className="mini suave">{suya?.pj ? di(`${ordinal(suya.puesto)} provisional`, `${ordinal(suya.puesto)} oraingoz`) : di('Por jugar', 'Jokatzeke')}</span>}
               <IcoSeguir />
             </Pulsable>
           );

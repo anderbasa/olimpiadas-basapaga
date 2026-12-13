@@ -1,5 +1,6 @@
 import { calcularPruebas, clave, type PruebaCalculada } from './clasificacion';
 import { IDS, type AtletaId, type Datos, type Medalla } from './tipos';
+import { di } from './idioma';
 
 export interface Aporte {
   pc: PruebaCalculada;
@@ -158,12 +159,12 @@ export function comodines(d: Datos, a: AtletaId) {
 
 /** Motivo por el que no se puede poner el comodín ahí, o null si se puede. */
 export function impedimentoComodin(d: Datos, p: Prueba, a: AtletaId): string | null {
-  if (p.desempate) return 'En los desempates no hay comodines';
-  if (p.exentos.includes(a)) return 'Está exento en esta prueba';
-  if (p.comodines.includes(a)) return 'Ya tiene un x2 aquí';
-  if (haJugado(d, p.id, a)) return 'Ya ha jugado aquí: bloqueado';
-  if (p.cerradaEn || d.sala.cierre) return 'La prueba ya está cerrada';
-  if (comodines(d, a).disponibles < 1) return 'No le quedan comodines';
+  if (p.desempate) return di('En los desempates no hay comodines', 'Desenpateetan ez dago komodinik');
+  if (p.exentos.includes(a)) return di('Está exento en esta prueba', 'Libre dago proba honetan');
+  if (p.comodines.includes(a)) return di('Ya tiene un x2 aquí', 'Badu x2 bat hemen');
+  if (haJugado(d, p.id, a)) return di('Ya ha jugado aquí: bloqueado', 'Jokatu du jada hemen: blokeatuta');
+  if (p.cerradaEn || d.sala.cierre) return di('La prueba ya está cerrada', 'Proba itxita dago jada');
+  if (comodines(d, a).disponibles < 1) return di('No le quedan comodines', 'Ez zaio komodinik geratzen');
   return null;
 }
 export const haJugado = (d: Datos, prueba: string, a: AtletaId) =>

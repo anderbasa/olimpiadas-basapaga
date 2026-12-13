@@ -6,18 +6,20 @@ import { useYo } from '../datos/sesion';
 import { comentar, type Comentario } from '../nucleo/comentarista';
 import type { PruebaCalculada } from '../nucleo/clasificacion';
 import type { AtletaId, Conjunta, Duelo, Resultado } from '../nucleo/tipos';
-import { horaDe, UNIDAD } from '../nucleo/texto';
+import { gana, horaDe, UNIDAD } from '../nucleo/texto';
 import { intentar } from '../ui/avisos';
 import { Avatar, Boton, Pulsable, REBOTE, X2 } from '../ui/basicos';
 import { confeti } from '../ui/confeti';
 import { IcoResta, IcoSuma } from '../ui/iconos';
 import { useNav } from '../ui/navegacion';
+import { nork } from '../nucleo/euskara';
+import { di } from '../nucleo/idioma';
 
 /** Abre la hoja para apuntar (o corregir) un partido o una partida conjunta. */
 export function useApuntar() {
   const nav = useNav();
   return (pc: PruebaCalculada, jugadores?: [AtletaId, AtletaId], existente?: Resultado | null) =>
-    nav.abrirHoja(existente ? 'Corregir resultado' : pc.prueba.nombre,
+    nav.abrirHoja(existente ? di('Corregir resultado', 'Zuzendu emaitza') : pc.prueba.nombre,
       pc.prueba.tipo === 'liguilla' && jugadores
         ? <FormularioDuelo pc={pc} jugadores={jugadores} existente={(existente as Duelo) ?? null} />
         : <FormularioConjunta pc={pc} existente={(existente as Conjunta) ?? null} />);
@@ -55,7 +57,7 @@ function Cronica({ c, ids }: { c: Comentario; ids: AtletaId[] }) {
       </div>
       <motion.h3 initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...REBOTE, delay: 0.12 }} style={{ fontSize: '1.75rem', fontWeight: 880, letterSpacing: '-0.035em' }}>{c.titular}</motion.h3>
       <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...REBOTE, delay: 0.22 }} style={{ fontSize: '1.125rem', margin: '10px 0 26px' }}>{c.texto}</motion.p>
-      <Boton ancho onClick={nav.cerrarHoja}>Que conste en acta</Boton>
+      <Boton ancho onClick={nav.cerrarHoja}>{di('Que conste en acta', 'Jaso bedi aktan')}</Boton>
     </div>
   );
 }
@@ -66,12 +68,12 @@ function BotonBorrar({ existente }: { existente: Resultado }) {
   return (
     <>
       <Boton ancho tono="peligro" onClick={async () => {
-        if (!(await nav.confirmar({ titulo: '¿Borrar este resultado?', texto: 'El partido vuelve a estar pendiente y se recalculan puntos, medallas y logros.', aceptar: 'Borrar resultado', peligro: true }))) return;
-        if (await intentar(() => borrarResultado(codigo, existente.id), 'Resultado borrado. Aquí no ha pasado nada.')) nav.cerrarHoja();
-      }}>Borrar resultado</Boton>
+        if (!(await nav.confirmar({ titulo: di('¿Borrar este resultado?', 'Emaitza hau ezabatu?'), texto: di('El partido vuelve a estar pendiente y se recalculan puntos, medallas y logros.', 'Partida berriro jokatzeke geratuko da, eta puntuak, dominak eta lorpenak berriro kalkulatuko dira.'), aceptar: di('Borrar resultado', 'Ezabatu emaitza'), peligro: true }))) return;
+        if (await intentar(() => borrarResultado(codigo, existente.id), di('Resultado borrado. Aquí no ha pasado nada.', 'Emaitza ezabatuta. Hemen ez da ezer gertatu.'))) nav.cerrarHoja();
+      }}>{di('Borrar resultado', 'Ezabatu emaitza')}</Boton>
       <p className="mini suave" style={{ textAlign: 'center' }}>
-        Lo apuntó {atleta(existente.autor).nombre} a las {horaDe(existente.creado)}
-        {existente.editadoPor && `. Lo corrigió ${atleta(existente.editadoPor).nombre}`}
+        {di(`Lo apuntó ${atleta(existente.autor).nombre} a las ${horaDe(existente.creado)}`, `${nork(atleta(existente.autor).nombre)} apuntatu zuen (${horaDe(existente.creado)})`)}
+        {existente.editadoPor && di(`. Lo corrigió ${atleta(existente.editadoPor).nombre}`, `. ${nork(atleta(existente.editadoPor).nombre)} zuzendu zuen`)}
       </p>
     </>
   );
@@ -102,30 +104,30 @@ function FormularioDuelo({ pc, jugadores, existente }: { pc: PruebaCalculada; ju
                 <Avatar id={a} t={64} />
                 <b className="corta">{atleta(a).nombre}</b>
                 {pc.prueba.comodines.includes(a) && <X2 />}
-                <input inputMode="numeric" pattern="[0-9]*" value={valores[i]} aria-label={`${u.nombre} de ${atleta(a).nombre}`}
+                <input inputMode="numeric" pattern="[0-9]*" value={valores[i]} aria-label={di(`${u.nombre} de ${atleta(a).nombre}`, `${u.nombre}: ${atleta(a).nombre}`)}
                   onFocus={(e) => e.target.select()} onChange={(e) => poner(i, e.target.value.replace(/\D/g, '').slice(0, 5))} onBlur={() => poner(i, `${n[i]}`)} />
                 <div className="paso">
-                  <Pulsable hundir={0.86} aria-label={`Quitar uno a ${atleta(a).nombre}`} disabled={n[i] === 0} onClick={() => poner(i, `${Math.max(0, n[i] - 1)}`)}><IcoResta /></Pulsable>
-                  <Pulsable hundir={0.86} className="mas" aria-label={`Sumar uno a ${atleta(a).nombre}`} onClick={() => poner(i, `${n[i] + 1}`)}><IcoSuma /></Pulsable>
+                  <Pulsable hundir={0.86} aria-label={di(`Quitar uno a ${atleta(a).nombre}`, `Kendu bat: ${atleta(a).nombre}`)} disabled={n[i] === 0} onClick={() => poner(i, `${Math.max(0, n[i] - 1)}`)}><IcoResta /></Pulsable>
+                  <Pulsable hundir={0.86} className="mas" aria-label={di(`Sumar uno a ${atleta(a).nombre}`, `Gehitu bat: ${atleta(a).nombre}`)} onClick={() => poner(i, `${n[i] + 1}`)}><IcoSuma /></Pulsable>
                 </div>
               </div>
             );
           })}
         </div>
       ) : (
-        <div className="elegir" role="radiogroup" aria-label="¿Quién gana?">
+        <div className="elegir" role="radiogroup" aria-label={di('¿Quién gana?', 'Nork irabazi du?')}>
           {ids.map((a) => (
             <Pulsable key={a} role="radio" aria-checked={ganador === a} className={`c-${atleta(a).color}`} onClick={() => setGanador(a)}>
-              <Avatar id={a} t={46} /><span className="crece corta">Gana {atleta(a).nombre}</span>{pc.prueba.comodines.includes(a) && <X2 />}
+              <Avatar id={a} t={46} /><span className="crece corta">{gana(atleta(a).nombre)}</span>{pc.prueba.comodines.includes(a) && <X2 />}
             </Pulsable>
           ))}
           <Pulsable role="radio" aria-checked={ganador === 'tablas'} onClick={() => setGanador('tablas')}>
-            <span className="emoji">🤝</span>Tablas
+            <span className="emoji">🤝</span>{di('Tablas', 'Berdinketa')}
           </Pulsable>
         </div>
       )}
       <Boton ancho disabled={!definitivo || ocupado} onClick={() => definitivo && guardar({ clase: 'duelo', prueba: pc.prueba, jugadores: ids, marcador: conMarcador ? n : null, ganador: definitivo }, `${pc.prueba.id}__${ids[0]}__${ids[1]}`)}>
-        {ocupado ? 'Guardando…' : !definitivo ? '¿Quién ha ganado?' : definitivo === 'tablas' ? `Guardar ${conMarcador ? 'empate' : 'tablas'}` : `Gana ${atleta(definitivo).nombre}`}
+        {ocupado ? di('Guardando…', 'Gordetzen…') : !definitivo ? di('¿Quién ha ganado?', 'Nork irabazi du?') : definitivo === 'tablas' ? di(`Guardar ${conMarcador ? 'empate' : 'tablas'}`, 'Gorde berdinketa') : gana(atleta(definitivo).nombre)}
       </Boton>
       {existente && <BotonBorrar existente={existente} />}
     </div>
@@ -152,7 +154,7 @@ function FormularioConjunta({ pc, existente }: { pc: PruebaCalculada; existente:
   if (cronica) return <Cronica c={cronica} ids={orden} />;
   return (
     <div className="pila" style={{ gap: 16 }}>
-      <p className="suave" style={{ padding: '0 4px' }}>Toca a los atletas por orden de llegada, del 1º al último.</p>
+      <p className="suave" style={{ padding: '0 4px' }}>{di('Toca a los atletas por orden de llegada, del 1º al último.', 'Ukitu atletak sailkapenaren ordenan, lehenengotik azkenera.')}</p>
       <div className="elegir">
         {pc.participantes.map((a) => {
           const p = orden.indexOf(a);
@@ -168,7 +170,7 @@ function FormularioConjunta({ pc, existente }: { pc: PruebaCalculada; existente:
       </div>
       {pc.prueba.marcador !== 'ninguno' && orden.length === total && (
         <motion.div className="carta rellena" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={REBOTE}>
-          <p className="mini suave" style={{ marginBottom: 10 }}>{u.nombre} al final, si los lleváis apuntados. Es opcional.</p>
+          <p className="mini suave" style={{ marginBottom: 10 }}>{di(`${u.nombre} al final, si los lleváis apuntados. Es opcional.`, `${u.nombre} amaieran, apuntatuta badituzue. Aukerakoa da.`)}</p>
           <div className="pila">
             {orden.map((a) => (
               <label key={a} className="fila">
@@ -183,7 +185,7 @@ function FormularioConjunta({ pc, existente }: { pc: PruebaCalculada; existente:
         </motion.div>
       )}
       <Boton ancho disabled={orden.length !== total || ocupado} onClick={() => guardar({ clase: 'conjunta', prueba: pc.prueba, orden, puntuacion: Object.keys(puntuacion).length ? puntuacion : null }, `${pc.prueba.id}__conjunta`)}>
-        {ocupado ? 'Guardando…' : orden.length === total ? 'Guardar clasificación' : orden.length ? `¿Quién ha quedado ${orden.length + 1}º?` : '¿Quién ha ganado?'}
+        {ocupado ? di('Guardando…', 'Gordetzen…') : orden.length === total ? di('Guardar clasificación', 'Gorde sailkapena') : orden.length ? di(`¿Quién ha quedado ${orden.length + 1}º?`, `Nor geratu da ${orden.length + 1}. postuan?`) : di('¿Quién ha ganado?', 'Nork irabazi du?')}
       </Boton>
       {existente && <BotonBorrar existente={existente} />}
     </div>

@@ -88,11 +88,11 @@ describe('exentos y comodín', () => {
     expect(comodines(d, 'a4').disponibles).toBe(1);
     expect(comodines(d, 'a1').disponibles).toBe(0);
     expect(impedimentoComodin(d, q, 'a4')).toBeNull();
-    expect(impedimentoComodin(d, p, 'a4')).toMatch(/exento/);
-    expect(impedimentoComodin(d, r, 'a4')).toMatch(/jugado/);
-    expect(impedimentoComodin(d, q, 'a1')).toMatch(/quedan/);
-    expect(impedimentoComodin({ ...d, pruebas: [p, { ...q, comodines: ['a4'] }, r] }, q, 'a4')).toMatch(/quedan/);
-    expect(impedimentoComodin(d, { ...q, comodines: ['a4'] }, 'a4')).toMatch(/Ya tiene/);
+    expect(impedimentoComodin(d, p, 'a4')).toMatch(/Libre/);
+    expect(impedimentoComodin(d, r, 'a4')).toMatch(/Jokatu/);
+    expect(impedimentoComodin(d, q, 'a1')).toMatch(/geratzen/);
+    expect(impedimentoComodin({ ...d, pruebas: [p, { ...q, comodines: ['a4'] }, r] }, q, 'a4')).toMatch(/geratzen/);
+    expect(impedimentoComodin(d, { ...q, comodines: ['a4'] }, 'a4')).toMatch(/Badu/);
   });
 });
 
@@ -205,7 +205,7 @@ describe('textos', () => {
       expect(c.texto).not.toMatch(/[{}]|\s{2}|\s[.,]|undefined|¿\?/);
     }
     expect(resumen(rs[0], d.atletas)).toBe('Ana 5-0 Beto');
-    expect(resumen(tablas, d.atletas)).toBe('Cris y Dani, tablas');
+    expect(resumen(tablas, d.atletas)).toBe('Cris eta Dani, berdinketa');
     void tic;
   });
 });

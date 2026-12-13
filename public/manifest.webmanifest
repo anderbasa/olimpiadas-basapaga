@@ -1,8 +1,8 @@
 {
-  "name": "Olimpiadas Basapaga",
+  "name": "Basapaga Olinpiadak",
   "short_name": "Basapaga",
-  "description": "Las olimpiadas familiares de Navidad",
-  "lang": "es",
+  "description": "Gabonetako familia-olinpiadak",
+  "lang": "eu",
   "id": "/olimpiadas-basapaga/",
   "start_url": "/olimpiadas-basapaga/",
   "scope": "/olimpiadas-basapaga/",

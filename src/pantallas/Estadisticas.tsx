@@ -8,25 +8,26 @@ import { puntos, UNIDAD } from '../nucleo/texto';
 import { Avatar, Boton, MUELLE, Seccion, Segmentos, Tarjeta, Vacio } from '../ui/basicos';
 import { Pantalla, useNav } from '../ui/navegacion';
 import { parejas } from '../nucleo/clasificacion';
+import { di } from '../nucleo/idioma';
 
 export function Estadisticas() {
   const s = useAlmacen();
   const hayAlgo = s.datos.resultados.length > 0;
   return (
-    <Pantalla titulo="Estadísticas" subtitulo="Los datos no mienten. La familia, a veces.">
-      {!hayAlgo ? <Vacio emoji="📊" titulo="Aún no hay nada que contar">En cuanto juguéis el primer partido, aquí saldrán todos los números.</Vacio> : (
+    <Pantalla titulo={di('Estadísticas', 'Estatistikak')} subtitulo={di('Los datos no mienten. La familia, a veces.', 'Datuek ez dute gezurrik esaten. Familiak, batzuetan bai.')}>
+      {!hayAlgo ? <Vacio emoji="📊" titulo={di('Aún no hay nada que contar', 'Oraindik ez dago zer kontatu')}>{di('En cuanto juguéis el primer partido, aquí saldrán todos los números.', 'Lehen partida jokatu bezain laster, hemen agertuko dira zenbaki guztiak.')}</Vacio> : (
         <>
           <Evolucion />
-          <Seccion titulo="Cara a cara" />
+          <Seccion titulo={di('Cara a cara', 'Aurrez aurre')} />
           <CaraACara />
-          <Seccion titulo="Victorias por prueba" />
+          <Seccion titulo={di('Victorias por prueba', 'Garaipenak probaz proba')} />
           <Victorias />
-          <Seccion titulo="A favor y en contra" />
+          <Seccion titulo={di('A favor y en contra', 'Alde eta kontra')} />
           <Balance />
-          <Seccion titulo="Prueba favorita" />
+          <Seccion titulo={di('Prueba favorita', 'Proba kuttuna')} />
           <Tarjeta className="lista">
             {IDS.map((a) => { const f = pruebaFavorita(s.pruebas, a); return (
-              <div key={a} className="fila"><Avatar id={a} t={36} /><span className="crece corta" style={{ fontWeight: 600 }}>{s.atleta(a).nombre}</span><span>{f ? `${f.prueba.emoji} ${f.prueba.nombre}` : <span className="suave">Por descubrir</span>}</span></div>
+              <div key={a} className="fila"><Avatar id={a} t={36} /><span className="crece corta" style={{ fontWeight: 600 }}>{s.atleta(a).nombre}</span><span>{f ? `${f.prueba.emoji} ${f.prueba.nombre}` : <span className="suave">{di('Por descubrir', 'Ikusteko dago')}</span>}</span></div>
             ); })}
           </Tarjeta>
         </>
@@ -47,7 +48,7 @@ function Evolucion() {
   const pasos = evolucion(s.pruebas);
   const svg = useRef<SVGSVGElement>(null);
   const [sel, setSel] = useState<number | null>(null);
-  if (!pasos.length) return <Tarjeta><Vacio emoji="📈" titulo="La carrera empieza pronto">El gráfico arranca cuando termine la primera prueba.</Vacio></Tarjeta>;
+  if (!pasos.length) return <Tarjeta><Vacio emoji="📈" titulo={di('La carrera empieza pronto', 'Lasterketa laster hasiko da')}>{di('El gráfico arranca cuando termine la primera prueba.', 'Grafikoa lehen proba amaitzean abiatuko da.')}</Vacio></Tarjeta>;
 
   const W = 340, H = 210, izq = 26, der = 40, sup = 16, inf = 30;
   const serie = (a: AtletaId) => [0, ...pasos.map((p) => p.puntos[a])];
@@ -71,11 +72,11 @@ function Evolucion() {
 
   return (
     <Tarjeta className="rellena">
-      <h2 style={{ fontSize: '1.1875rem', letterSpacing: '-0.02em' }}>Carrera por el oro</h2>
-      <p className="mini suave" style={{ margin: '3px 0 12px' }}>Puntos acumulados tras cada prueba terminada</p>
+      <h2 style={{ fontSize: '1.1875rem', letterSpacing: '-0.02em' }}>{di('Carrera por el oro', 'Urrearen bila')}</h2>
+      <p className="mini suave" style={{ margin: '3px 0 12px' }}>{di('Puntos acumulados tras cada prueba terminada', 'Amaitutako proba bakoitzaren ondoren metatutako puntuak')}</p>
       <Leyenda />
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block', marginTop: 8, touchAction: 'pan-y', overflow: 'visible' }}
-        onPointerDown={tocar} onPointerMove={(e) => (e.pointerType === 'mouse' || e.buttons) && tocar(e)} onPointerLeave={() => setSel(null)} role="img" aria-label="Evolución de los puntos de los cuatro atletas">
+        onPointerDown={tocar} onPointerMove={(e) => (e.pointerType === 'mouse' || e.buttons) && tocar(e)} onPointerLeave={() => setSel(null)} role="img" aria-label={di('Evolución de los puntos de los cuatro atletas', 'Lau atleten puntuen bilakaera')}>
         {Array.from({ length: techo / salto + 1 }, (_, i) => i * salto).map((v) => (
           <g key={v}><line x1={izq} x2={W - der} y1={y(v)} y2={y(v)} stroke="var(--linea)" /><text x={izq - 6} y={y(v) + 3.5} textAnchor="end" fontSize="10" fill="var(--tinta2)">{v}</text></g>
         ))}
@@ -98,13 +99,13 @@ function Evolucion() {
       <div style={{ minHeight: 64, marginTop: 8 }}>
         {punto ? (
           <div>
-            <b className="mini">Tras {punto.pc.prueba.nombre}</b>
+            <b className="mini">{di(`Tras ${punto.pc.prueba.nombre}`, `«${punto.pc.prueba.nombre}» probaren ondoren`)}</b>
             <div className="leyenda" style={{ marginTop: 5 }}>{[...IDS].sort((a, b) => punto.puntos[b] - punto.puntos[a]).map((a) => <span key={a} className={`c-${s.atleta(a).color}`}><i />{s.atleta(a).nombre} <b className="num" style={{ color: 'var(--tinta)' }}>{puntos(punto.puntos[a])}</b></span>)}</div>
           </div>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <span className="mini suave">Toca el gráfico para ver cada momento.</span>
-            <Boton chico tono="claro" onClick={() => nav.abrirHoja('Puntos tras cada prueba', <TablaEvolucion />)}>Ver tabla</Boton>
+            <span className="mini suave">{di('Toca el gráfico para ver cada momento.', 'Ukitu grafikoa une bakoitza ikusteko.')}</span>
+            <Boton chico tono="claro" onClick={() => nav.abrirHoja(di('Puntos tras cada prueba', 'Puntuak proba bakoitzaren ondoren'), <TablaEvolucion />)}>{di('Ver tabla', 'Ikusi taula')}</Boton>
           </div>
         )}
       </div>
@@ -117,7 +118,7 @@ function TablaEvolucion() {
   return (
     <div className="carta" style={{ padding: '8px 14px 4px' }}>
       <table className="tabla">
-        <thead><tr><th>Tras…</th>{IDS.map((a) => <th key={a}><Avatar id={a} t={30} /><span className="sr">{s.atleta(a).nombre}</span></th>)}</tr></thead>
+        <thead><tr><th>{di('Tras…', 'Proba')}</th>{IDS.map((a) => <th key={a}><Avatar id={a} t={30} /><span className="sr">{s.atleta(a).nombre}</span></th>)}</tr></thead>
         <tbody>{evolucion(s.pruebas).map((p) => <tr key={p.pc.prueba.id}><td style={{ fontWeight: 600 }}>{p.pc.prueba.emoji} {p.pc.prueba.nombre}</td>{IDS.map((a) => <td key={a}>{puntos(p.puntos[a])}</td>)}</tr>)}</tbody>
       </table>
     </div>
@@ -146,7 +147,7 @@ function CaraACara() {
                 ))}
               </div>
             ) : null}
-            <p className="mini suave" style={{ textAlign: 'center', marginTop: 6 }}>{total === 0 ? 'Aún no se han cruzado' : c.tablas ? `y ${c.tablas} ${c.tablas === 1 ? 'empate' : 'empates'}` : ''}</p>
+            <p className="mini suave" style={{ textAlign: 'center', marginTop: 6 }}>{total === 0 ? di('Aún no se han cruzado', 'Oraindik ez dute elkarren kontra jokatu') : c.tablas ? di(`y ${c.tablas} ${c.tablas === 1 ? 'empate' : 'empates'}`, c.tablas === 1 ? 'eta berdinketa bat' : `eta ${c.tablas} berdinketa`) : ''}</p>
           </div>
         );
       })}
@@ -159,7 +160,7 @@ function Victorias() {
   return (
     <Tarjeta style={{ padding: '8px 14px 4px' }}>
       <table className="tabla">
-        <thead><tr><th>Prueba</th>{IDS.map((a) => <th key={a}><Avatar id={a} t={30} /><span className="sr">{s.atleta(a).nombre}</span></th>)}</tr></thead>
+        <thead><tr><th>{di('Prueba', 'Proba')}</th>{IDS.map((a) => <th key={a}><Avatar id={a} t={30} /><span className="sr">{s.atleta(a).nombre}</span></th>)}</tr></thead>
         <tbody>
           {victoriasPorPrueba(s.pruebas).map(({ pc, porAtleta }) => {
             const mejor = Math.max(...porAtleta.map((x) => x.victorias));
@@ -179,7 +180,7 @@ function Balance() {
   const usados = [...new Set(s.pruebas.filter((p) => p.prueba.tipo === 'liguilla' && p.jugados > 0 && p.prueba.marcador !== 'ninguno').map((p) => p.prueba.marcador))];
   const [elegida, setM] = useState<Marcador | null>(null);
   const m = elegida && usados.includes(elegida) ? elegida : usados[0];
-  if (!m) return <Tarjeta><Vacio emoji="🥅" titulo="Marcadores a cero">Salen aquí en cuanto haya partidos con goles, sets o puntos.</Vacio></Tarjeta>;
+  if (!m) return <Tarjeta><Vacio emoji="🥅" titulo={di('Marcadores a cero', 'Markagailuak zeroan')}>{di('Salen aquí en cuanto haya partidos con goles, sets o puntos.', 'Golak, setak edo puntuak dituzten partidak daudenean agertuko dira hemen.')}</Vacio></Tarjeta>;
   const filas = IDS.map((a) => ({ a, ...(aFavorYEnContra(s.datos, s.pruebas, a).get(m) ?? { favor: 0, contra: 0 }) })).sort((p, q) => q.favor - q.contra - (p.favor - p.contra));
   const tope = Math.max(1, ...filas.flatMap((f) => [f.favor, f.contra]));
   const barra = (n: number, suave: boolean) => (
@@ -187,8 +188,8 @@ function Balance() {
   );
   return (
     <Tarjeta className="rellena pila" style={{ gap: 14 }}>
-      {usados.length > 1 && <Segmentos etiqueta="Qué se cuenta" valor={m} alCambiar={setM} opciones={usados.map((u) => ({ id: u, texto: UNIDAD[u].nombre }))} />}
-      <p className="mini suave">{UNIDAD[m].nombre}: la barra viva son a favor; la clara, en contra.</p>
+      {usados.length > 1 && <Segmentos etiqueta={di('Qué se cuenta', 'Zer zenbatzen da')} valor={m} alCambiar={setM} opciones={usados.map((u) => ({ id: u, texto: UNIDAD[u].nombre }))} />}
+      <p className="mini suave">{UNIDAD[m].nombre}: {di('la barra viva son a favor; la clara, en contra.', 'barra bizia, alde; argia, kontra.')}</p>
       {filas.map((f) => (
         <div key={f.a} className={`barra-h c-${s.atleta(f.a).color}`}>
           <span className="corta" style={{ fontWeight: 600 }}>{s.atleta(f.a).nombre}</span>

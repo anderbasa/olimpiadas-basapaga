@@ -6,6 +6,8 @@ import sharp from 'sharp';
 export const WEB = 'http://127.0.0.1:5199/olimpiadas-basapaga/';
 const FIRESTORE = 'http://127.0.0.1:8180/emulator/v1/projects/demo-basapaga/databases/(default)/documents';
 const AUTH = 'http://127.0.0.1:9199';
+/** Los recorridos buscan los botones por su texto en castellano. */
+export const IDIOMA = process.env.IDIOMA ?? 'es';
 export const CAPTURAS = 'capturas';
 mkdirSync(CAPTURAS, { recursive: true });
 
@@ -35,14 +37,14 @@ export async function movil(navegador, quien, previo = {}, extra = {}) {
     if (sessionStorage.getItem('sembrado')) return;
     sessionStorage.setItem('sembrado', '1');
     for (const [k, x] of Object.entries(v)) localStorage.setItem(`basapaga:${k}`, x);
-  }, previo);
+  }, { idioma: IDIOMA, ...previo });
   const pagina = await contexto.newPage();
   await vigilar(pagina, quien);
   return pagina;
 }
 export async function tele(navegador, previo = {}) {
   const contexto = await navegador.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
-  await contexto.addInitScript((v) => { for (const [k, x] of Object.entries(v)) localStorage.setItem(`basapaga:${k}`, x); }, previo);
+  await contexto.addInitScript((v) => { for (const [k, x] of Object.entries(v)) localStorage.setItem(`basapaga:${k}`, x); }, { idioma: IDIOMA, ...previo });
   const pagina = await contexto.newPage();
   await vigilar(pagina, 'tele');
   return pagina;
@@ -55,6 +57,22 @@ export async function cara(piel, pelo, ropa) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="#cfe0ee"/><ellipse cx="450" cy="1180" rx="390" ry="330" fill="${ropa}"/><rect x="375" y="730" width="150" height="180" rx="60" fill="${piel}"/><circle cx="450" cy="520" r="250" fill="${pelo}"/><ellipse cx="450" cy="580" rx="205" ry="240" fill="${piel}"/><circle cx="370" cy="560" r="20" fill="#222"/><circle cx="530" cy="560" r="20" fill="#222"/><path d="M360 680q90 80 180 0" stroke="#7a2d2d" stroke-width="18" fill="none" stroke-linecap="round"/></svg>`;
   return sharp(Buffer.from(svg)).jpeg().toBuffer();
 }
+
+/** Lo que se sale de la pantalla por los lados o no cabe en su caja. */
+export const desbordes = (pagina) => pagina.evaluate(() => {
+  const ancho = document.querySelector('.app').getBoundingClientRect();
+  const r = [];
+  for (const e of document.querySelectorAll('[data-capa=activa] .desliza *, .pestanas *, .hoja *, .alerta *, .centro *, .cer-escena *, .cer-mandos *, .pop-logro *')) {
+    const b = e.getBoundingClientRect();
+    const s = getComputedStyle(e);
+    if (b.width && (b.right > ancho.right + 1 || b.left < ancho.left - 1) && !e.closest('svg, .brilla, [aria-hidden]')) r.push(`${e.className || e.tagName}:${Math.round(b.right - ancho.right)}`);
+    if (s.whiteSpace !== 'nowrap' && e.children.length === 0 && e.scrollWidth > e.clientWidth + 2 && s.display !== 'inline') r.push(`texto ${e.textContent.slice(0, 20)}`);
+    if (e.matches('.corta') && e.scrollWidth > e.clientWidth + 1 && !/^«/.test(e.textContent)) r.push(`cortado ${e.textContent.slice(0, 24)}`);
+    if (e.matches('.cer-mandos .boton') && b.width && (b.left < ancho.left + 12 || b.right > ancho.right - 12)) r.push(`sin margen ${e.textContent}`);
+    if (e.matches('.segmentos button, .pestana, .etiqueta, .boton') && e.scrollWidth > e.clientWidth + 1) r.push(`apretado ${e.textContent.slice(0, 24)}`);
+  }
+  return [...new Set(r)].slice(0, 6);
+});
 
 let bien = 0;
 export const fallos = [];

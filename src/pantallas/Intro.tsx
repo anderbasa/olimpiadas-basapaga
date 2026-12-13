@@ -6,6 +6,7 @@ import { IDS } from '../nucleo/tipos';
 import { Avatar, Boton } from '../ui/basicos';
 import { confeti } from '../ui/confeti';
 import { Logo } from '../ui/Logo';
+import { di } from '../nucleo/idioma';
 
 /** Duración de cada escena: emblema, los cuatro atletas y la foto de familia. Unos 10 segundos. */
 const TIEMPOS = [3400, 1250, 1250, 1250, 1250, 2200];
@@ -24,7 +25,7 @@ export function Intro({ alAcabar }: { alAcabar: () => void }) {
 
   return (
     <motion.div className="intro" initial={{ opacity: 1 }} exit={{ opacity: 0, scale: reducido ? 1 : 1.06 }} transition={{ duration: 0.35 }}>
-      <Boton chico tono="gris" className="saltar" onClick={alAcabar}>Saltar</Boton>
+      <Boton chico tono="gris" className="saltar" onClick={alAcabar}>{di('Saltar', 'Saltatu')}</Boton>
       <AnimatePresence>
         {escena === 0 && (
           <motion.div key="logo" className="escena" exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.3 }}>
@@ -51,7 +52,7 @@ export function Intro({ alAcabar }: { alAcabar: () => void }) {
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               {IDS.map((id, i) => <motion.span key={id} style={{ margin: '0 -7px' }} initial={{ y: 120, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', bounce: 0.45, duration: 0.7, delay: i * 0.07 }}><Avatar id={id} t="min(23vw, 104px)" /></motion.span>)}
             </div>
-            <motion.h1 initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.4, duration: 0.7, delay: 0.3 }} style={{ fontSize: 'clamp(2.2rem, 11vw, 3.6rem)' }}>Que gane quien haga menos trampas</motion.h1>
+            <motion.h1 initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.4, duration: 0.7, delay: 0.3 }} style={{ fontSize: 'clamp(2.2rem, 11vw, 3.6rem)' }}>{di('Que gane quien haga menos trampas', 'Irabaz dezala tranpa gutxien egiten duenak')}</motion.h1>
           </motion.div>
         )}
       </AnimatePresence>

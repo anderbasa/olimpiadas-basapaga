@@ -1,5 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { CONFIG } from './config';
+import { rotularPagina } from './nucleo/idioma';
 import './estilos.css';
 
 // En iPhone, "Añadir a pantalla de inicio" guarda la dirección actual, con su código secreto, siempre que
@@ -21,4 +23,5 @@ vv?.addEventListener('resize', () => {
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
 
+rotularPagina(CONFIG.nombre);
 createRoot(document.getElementById('raiz')!).render(<App />);

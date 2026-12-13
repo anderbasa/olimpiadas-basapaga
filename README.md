@@ -9,6 +9,12 @@ El código secreto se crea solo la primera vez que entra la organización. Ni no
 
 Todo es gratis: GitHub Pages para la web y el plan Spark de Firebase (sin tarjeta) para los datos. No usa Cloud Functions, Storage ni ninguna API de pago. **No vincules una cuenta de facturación al proyecto**: eso lo pasaría al plan Blaze.
 
+## Idioma
+
+La app sale en euskera. Cada persona puede pasarla a castellano en **Gehiago → Hizkuntza** (o en la puerta, abajo del todo), y solo cambia en su móvil. Añadir `?idioma=es` o `?idioma=eu` a la dirección, antes de la `#`, la abre en ese idioma.
+
+Los textos van en parejas dentro del código: `di('castellano', 'euskara')`. Los nombres de los atletas se declinan solos ([`src/nucleo/euskara.ts`](src/nucleo/euskara.ts)).
+
 ## Puesta en marcha de Firebase
 
 1. Entra en [console.firebase.google.com](https://console.firebase.google.com) con tu cuenta de Google y pulsa **Crear un proyecto**. Ponle nombre y di que no a Google Analytics y a Gemini.
@@ -16,15 +22,15 @@ Todo es gratis: GitHub Pages para la web y el plan Spark de Firebase (sin tarjet
 3. Menú **Authentication** → **Comenzar** → **Google** → **Habilitar**, elige tu correo de asistencia y guarda.
 4. En **Authentication → Configuración → Dominios autorizados**, añade `anderbasa.github.io`.
 5. Rueda dentada → **Configuración del proyecto** → **Tus apps** → icono web `</>`. Ponle un nombre, **no** marques Firebase Hosting y registra la app. Copia el bloque `firebaseConfig` en [`src/firebase.config.ts`](src/firebase.config.ts).
-6. Publica la web, ábrela y pulsa **Soy de la organización**. Como aún no hay reglas, te enseñará tu identificador. Cópialo.
+6. Publica la web, ábrela y pulsa **Antolatzailea naiz** (*Soy de la organización*). Como aún no hay reglas, te enseñará tu identificador. Cópialo.
 7. Ejecuta `npm run reglas -- TU_IDENTIFICADOR`, abre `reglas-para-pegar.txt`, copia todo y pégalo en **Firestore Database → Reglas → Publicar**.
-8. Vuelve a la web, pulsa otra vez **Soy de la organización** y crea las olimpiadas.
+8. Vuelve a la web, pulsa otra vez **Antolatzailea naiz** y crea las olimpiadas.
 
 ## Cambiar las normas
 
 Todos los valores están en [`src/config.ts`](src/config.ts): puntos por puesto, puntos por victoria, orden de los desempates, fecha límite, segundos de cada pantalla de la tele y umbrales de los logros.
 
-Para añadir juegos no hace falta tocar código: **Más → Gestión → Añadir prueba**.
+Para añadir juegos no hace falta tocar código: **Gehiago → Kudeaketa → Gehitu proba**.
 
 ## Desarrollo
 
@@ -35,7 +41,7 @@ Para añadir juegos no hace falta tocar código: **Más → Gestión → Añadir
 | `npm run dev` | La app en local contra tu Firebase de verdad |
 | `npm test` | Comprueba puntos, desempates, rachas y logros |
 | `npm run test:reglas` | Comprueba las reglas de seguridad (necesita Java) |
-| `npm run test:completo` | Recorre las olimpiadas enteras con varios móviles y la tele (necesita Java y Edge) |
+| `npm run test:completo` | Recorre las olimpiadas enteras con varios móviles y la tele, en castellano y en euskera (necesita Java y Edge) |
 | `npm run iconos` | Regenera los iconos |
 
 Cada `git push` a `main` pasa las pruebas y publica la web.

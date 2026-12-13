@@ -7,6 +7,7 @@ import { comentar, resumen } from '../nucleo/comentarista';
 import { logroPorId, type LogroConseguido } from '../nucleo/logros';
 import { confeti } from './confeti';
 import { Avatar, Boton, REBOTE } from './basicos';
+import { di } from '../nucleo/idioma';
 
 interface Mensaje { clave: number; icono: ReactNode; titular?: string; texto: string }
 let cola: Mensaje[] = [];
@@ -26,11 +27,11 @@ const quitar = (clave: number) => { cola = cola.filter((m) => m.clave !== clave)
 export async function intentar(accion: () => Promise<unknown>, bien?: string): Promise<boolean> {
   try {
     const r = await accion();
-    if (r === 'pendiente') avisar('Sin conexión: se enviará solo en cuanto vuelva.', { icono: '📡' });
+    if (r === 'pendiente') avisar(di('Sin conexión: se enviará solo en cuanto vuelva.', 'Konexiorik ez: itzultzen denean bidaliko da, berez.'), { icono: '📡' });
     else if (bien) avisar(bien);
     return true;
   } catch (e) {
-    avisar(e instanceof ErrorAviso ? e.message : 'Algo ha fallado. Prueba otra vez.', { icono: '🚫', dura: 5000 });
+    avisar(e instanceof ErrorAviso ? e.message : di('Algo ha fallado. Prueba otra vez.', 'Zerbaitek huts egin du. Saiatu berriro.'), { icono: '🚫', dura: 5000 });
     if (!(e instanceof ErrorAviso)) console.error(e);
     return false;
   }
@@ -61,7 +62,7 @@ export function useRetransmision() {
     const pc = prueba(resultado.prueba);
     avisar(`${pc?.prueba.nombre}: ${resumen(resultado, datos.atletas)}`, {
       icono: pc?.prueba.emoji ?? '📣', dura: 5200,
-      titular: tipo === 'nuevo' ? comentar(resultado, pc, datos.atletas).titular : 'EL VAR CORRIGE',
+      titular: tipo === 'nuevo' ? comentar(resultado, pc, datos.atletas).titular : di('EL VAR CORRIGE', 'VARAK ZUZENDU DU'),
     });
   }), [alSuceder, prueba, datos]);
 }
@@ -106,7 +107,7 @@ export function PopLogro({ espera }: { espera: boolean }) {
             <h2>{l.nombre}</h2>
             <div className="fila" style={{ justifyContent: 'center', margin: '10px 0 8px', fontWeight: 650 }}><Avatar id={actual.atleta} t={30} />{atleta(actual.atleta).nombre}</div>
             <p className="suave" style={{ marginBottom: 20 }}>{l.descripcion}</p>
-            <Boton ancho tono="claro">{quedan > 0 ? `Siguiente logro (${quedan})` : 'Olé'}</Boton>
+            <Boton ancho tono="claro">{quedan > 0 ? di(`Siguiente logro (${quedan})`, `Hurrengo lorpena (${quedan})`) : di('Olé', 'Aupa!')}</Boton>
           </motion.div>
         </motion.div>
       )}

@@ -5,6 +5,7 @@ import { calcularGeneral, calcularMedallero, movimientos, situacion, type FilaMe
 import { calcularLogros, type LogroConseguido } from '../nucleo/logros';
 import type { Atleta, AtletaId, Ceremonia, Datos, Propuesta, Prueba, Resultado, Sala, TipoPropuesta } from '../nucleo/tipos';
 import { db } from './firebase';
+import { enIdioma } from '../nucleo/catalogo';
 
 const ms = (t: Timestamp | number | null | undefined) => (t == null ? null : typeof t === 'number' ? t : t.toMillis());
 
@@ -65,7 +66,7 @@ export function ProveedorAlmacen({ codigo, children }: { codigo: string; childre
       onSnapshot(col('atletas'), (s) => setAtletas(s.docs.map((x) => ({ ...x.data(), id: x.id }) as Atleta)), fallo),
       onSnapshot(col('pruebas'), (s) => setPruebas(s.docs.map((x) => {
         const d = x.data({ serverTimestamps: 'estimate' });
-        return { ...d, id: x.id, cerradaEn: ms(d.cerradaEn), creada: ms(d.creada) ?? 0 } as Prueba;
+        return enIdioma({ ...d, id: x.id, cerradaEn: ms(d.cerradaEn), creada: ms(d.creada) ?? 0 } as Prueba);
       })), fallo),
       onSnapshot(col('fotos'), (s) => setFotos(Object.fromEntries(s.docs.map((x) => [x.id, x.data().datos as string]))), fallo),
       onSnapshot(doc(raiz, 'ceremonia', 'estado'), (s) => setCeremonia(s.exists() ? (s.data() as Ceremonia) : null), fallo),

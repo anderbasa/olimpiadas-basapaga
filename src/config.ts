@@ -5,9 +5,11 @@
  * ║  Edítalo, guarda y sube el cambio: la web se actualiza sola.     ║
  * ╚══════════════════════════════════════════════════════════════════╝
  */
+import { di } from './nucleo/idioma';
+
 export const CONFIG = {
-  nombre: 'Olimpiadas Basapaga',
-  edicion: 'Navidades 2026-2027',
+  nombre: di('Olimpiadas Basapaga', 'Basapaga Olinpiadak'),
+  edicion: di('Navidades 2026-2027', '2026-2027ko Gabonak'),
 
   /** Puntos olímpicos por puesto en cada prueba: 1º, 2º, 3º y 4º. */
   puntosPorPuesto: [10, 7, 5, 3],

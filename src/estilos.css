@@ -191,7 +191,7 @@ p { text-wrap: pretty; }
 .medallitas span { display: inline-flex; gap: 3px; align-items: center; }
 
 .tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.tabla th { font-size: 0.75rem; font-weight: 600; color: var(--tinta2); padding: 6px 4px; text-align: center; }
+.tabla th { white-space: nowrap; font-size: 0.75rem; font-weight: 600; color: var(--tinta2); padding: 6px 4px; text-align: center; }
 .tabla td { padding: 9px 4px; text-align: center; border-top: 0.5px solid var(--linea); font-size: 0.9375rem; }
 .tabla th:first-child, .tabla td:first-child { text-align: left; padding-left: 0; }
 .tabla .fuerte { font-weight: 750; }
@@ -200,6 +200,8 @@ p { text-wrap: pretty; }
 .partido { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; }
 .partido .lado { display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 600; font-size: 0.9688rem; letter-spacing: -0.01em; }
 .partido .lado:last-child { flex-direction: row-reverse; text-align: right; }
+.con-x2 { position: relative; flex: none; display: grid; }
+.con-x2 .x2 { position: absolute; left: 50%; bottom: -9px; translate: -50% 0; box-shadow: 0 0 0 2px #fff; }
 .partido .pierde { color: var(--tinta3); font-weight: 500; }
 .partido .marcador { min-width: 68px; text-align: center; font-weight: 800; font-size: 1.1875rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .partido .versus { justify-self: center; display: grid; place-items: center; min-height: 34px; min-width: 68px; border-radius: 17px; background: rgba(10, 111, 214, 0.1); color: #0859ad; font-size: 0.8438rem; font-weight: 650; padding: 0 10px; }
@@ -337,6 +339,23 @@ p { text-wrap: pretty; }
 .boton.noche, .redondo.noche { background: rgba(255, 255, 255, 0.16); color: #fff; }
 
 /* ───────────── Accesibilidad ───────────── */
+/* Móviles muy estrechos: antes encoger que cortar los nombres. */
+@media (max-width: 359px) {
+  .partido { gap: 4px; }
+  .partido .lado { gap: 6px; font-size: 0.875rem; }
+  .partido .avatar { --t: 26px !important; }
+  .partido .marcador { min-width: 48px; }
+  .partido .versus { min-width: 0; padding-inline: 8px; font-size: 0.75rem; }
+  .cabecera-prueba { gap: 9px; padding-inline: 12px; }
+  .cabecera-prueba h3 { font-size: 1.0313rem; }
+  .puesto-fila { grid-template-columns: 18px auto minmax(0, 1fr) auto; gap: 8px; padding-inline: 10px 12px; }
+  .puesto-fila .avatar { --t: 40px !important; }
+  .puesto-fila.lider .avatar { --t: 50px !important; }
+  .puesto-fila .mini { font-size: 0.6875rem; }
+  .tabla th, .tabla td { padding-inline: 2px; }
+  .tabla .avatar { --t: 24px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .medalla::after, .brilla::after { animation: none; }
 }

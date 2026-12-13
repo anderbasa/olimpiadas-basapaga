@@ -23,6 +23,8 @@ import { Avatar, Boton, Pulsable, PULSAR, REBOTE } from './ui/basicos';
 import { IcoAtletas, IcoDatos, IcoMas, IcoPartidos, IcoPodio } from './ui/iconos';
 import { Logo } from './ui/Logo';
 import { Navegador, PESTANAS, useNav, type Pestana, type Ruta } from './ui/navegacion';
+import { CONFIG } from './config';
+import { cambiarIdioma, di, idioma } from './nucleo/idioma';
 
 export function App() {
   const codigo = useCodigo();
@@ -45,11 +47,13 @@ function SinFirebase() {
   return (
     <Centro>
       <Logo dibujar tamano={150} />
-      <h1>Falta encender la llama</h1>
-      <p>La web ya está publicada, pero todavía no está conectada a Firebase. Pega tu configuración en <b>src/firebase.config.ts</b>.</p>
+      <h1>{di('Falta encender la llama', 'Sugarra piztea falta da')}</h1>
+      <p>{di(<>La web ya está publicada, pero todavía no está conectada a Firebase. Pega tu configuración en <b>src/firebase.config.ts</b>.</>, <>Webgunea argitaratuta dago, baina oraindik ez dago Firebasera konektatuta. Itsatsi zure konfigurazioa hemen: <b>src/firebase.config.ts</b>.</>)}</p>
     </Centro>
   );
 }
+
+const OtroIdioma = () => <button type="button" className="suave mini" style={{ padding: 10 }} onClick={() => cambiarIdioma(idioma === 'eu' ? 'es' : 'eu')}>{di('Euskaraz', 'En castellano')}</button>;
 
 /** Sin código secreto no se pasa. El admin puede entrar con Google y recuperarlo o crear la sala. */
 function Puerta({ motivo }: { motivo?: string }) {
@@ -62,21 +66,22 @@ function Puerta({ motivo }: { motivo?: string }) {
   return (
     <Centro>
       <Logo dibujar tamano={150} />
-      <h1>Olimpiadas Basapaga</h1>
+      <h1>{CONFIG.nombre}</h1>
       {estado.tipo === 'si' && !estado.sala ? (
         <>
-          <p>Hola, organización. Todavía no hay olimpiadas: créalas y tendrás tu enlace secreto para la familia.</p>
-          <Boton disabled={ocupado} onClick={async () => { setOcupado(true); await intentar(crearSala); setOcupado(false); }}>{ocupado ? 'Creando…' : 'Crear las olimpiadas'}</Boton>
+          <p>{di('Hola, organización. Todavía no hay olimpiadas: créalas y tendrás tu enlace secreto para la familia.', 'Kaixo, antolakuntza. Oraindik ez dago olinpiadarik: sortu, eta familiarentzako esteka sekretua izango duzu.')}</p>
+          <Boton disabled={ocupado} onClick={async () => { setOcupado(true); await intentar(crearSala); setOcupado(false); }}>{ocupado ? di('Creando…', 'Sortzen…') : di('Crear las olimpiadas', 'Sortu olinpiadak')}</Boton>
         </>
       ) : (
         <>
-          <p>{motivo ?? 'Se entra con invitación. Abre el enlace que te han mandado o pégalo aquí.'}</p>
+          <p>{motivo ?? di('Se entra con invitación. Abre el enlace que te han mandado o pégalo aquí.', 'Gonbidapenarekin sartzen da. Ireki bidali dizuten esteka, edo itsatsi hemen.')}</p>
           <form className="pila" style={{ width: 'min(340px, 100%)' }} onSubmit={(e) => { e.preventDefault(); if (/^[\w-]{6,80}$/.test(limpio)) guardarCodigo(limpio); }}>
-            <label className="campo"><span className="sr">Enlace o código</span><input value={texto} placeholder="Enlace o código" autoCapitalize="none" autoCorrect="off" onChange={(e) => setTexto(e.target.value)} style={{ textAlign: 'center' }} /></label>
-            <Boton ancho type="submit" disabled={!/^[\w-]{6,80}$/.test(limpio)}>Entrar</Boton>
+            <label className="campo"><span className="sr">{di('Enlace o código', 'Esteka edo kodea')}</span><input value={texto} placeholder={di('Enlace o código', 'Esteka edo kodea')} autoCapitalize="none" autoCorrect="off" onChange={(e) => setTexto(e.target.value)} style={{ textAlign: 'center' }} /></label>
+            <Boton ancho type="submit" disabled={!/^[\w-]{6,80}$/.test(limpio)}>{di('Entrar', 'Sartu')}</Boton>
           </form>
           {estado.tipo === 'intruso' ? <Intruso uid={estado.uid} />
-            : <Boton chico tono="gris" disabled={estado.tipo === 'comprobando'} onClick={entrar}>{estado.tipo === 'comprobando' ? 'Comprobando…' : 'Soy de la organización'}</Boton>}
+            : <Boton chico tono="gris" disabled={estado.tipo === 'comprobando'} onClick={entrar}>{estado.tipo === 'comprobando' ? di('Comprobando…', 'Egiaztatzen…') : di('Soy de la organización', 'Antolatzailea naiz')}</Boton>}
+          <OtroIdioma />
         </>
       )}
     </Centro>
@@ -91,15 +96,15 @@ function ConSala() {
   const yo = useYo();
 
   if (carga.tipo === 'cargando') return <Cargando />;
-  if (carga.tipo === 'error') return <Centro><Logo tamano={110} /><h1>Se ha ido la luz en el estadio</h1><p>No hay forma de conectar con la base de datos. Comprueba la conexión y vuelve a intentarlo.</p><Boton onClick={() => location.reload()}>Reintentar</Boton></Centro>;
-  if (carga.tipo === 'no_existe') return <Puerta motivo="Ese enlace no lleva a ninguna parte. Pide otro a la organización o pégalo aquí." />;
+  if (carga.tipo === 'error') return <Centro><Logo tamano={110} /><h1>{di('Se ha ido la luz en el estadio', 'Argia joan da estadioan')}</h1><p>{di('No hay forma de conectar con la base de datos. Comprueba la conexión y vuelve a intentarlo.', 'Ezin da datu-basearekin konektatu. Egiaztatu konexioa eta saiatu berriro.')}</p><Boton onClick={() => location.reload()}>{di('Reintentar', 'Saiatu berriro')}</Boton></Centro>;
+  if (carga.tipo === 'no_existe') return <Puerta motivo={di('Ese enlace no lleva a ninguna parte. Pide otro a la organización o pégalo aquí.', 'Esteka horrek ez darama inora. Eskatu beste bat antolakuntzari, edo itsatsi hemen.')} />;
   const { datos } = carga.almacen;
 
   if (!datos.sala.configurada) {
     if (estado.tipo === 'comprobando') return <Cargando />;
     return esAdmin ? <PrimeraVez /> : (
-      <Centro><Logo dibujar tamano={150} /><h1>El estadio está en obras</h1><p>La organización está presentando a los atletas. Esto se abrirá solo en cuanto termine.</p>
-        {estado.tipo === 'intruso' ? <Intruso uid={estado.uid} /> : <Boton chico tono="gris" onClick={entrar}>Soy de la organización</Boton>}</Centro>
+      <Centro><Logo dibujar tamano={150} /><h1>{di('El estadio está en obras', 'Estadioa obretan dago')}</h1><p>{di('La organización está presentando a los atletas. Esto se abrirá solo en cuanto termine.', 'Antolakuntza atletak aurkezten ari da. Amaitu bezain laster irekiko da hau, berez.')}</p>
+        {estado.tipo === 'intruso' ? <Intruso uid={estado.uid} /> : <Boton chico tono="gris" onClick={entrar}>{di('Soy de la organización', 'Antolatzailea naiz')}</Boton>}</Centro>
     );
   }
   const conIntro = !introVista || repetirIntro;
@@ -112,7 +117,7 @@ function ConSala() {
 }
 
 function Cargando() {
-  return <Centro><motion.div animate={{ scale: [1, 1.07, 1] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}><Logo tamano={120} /></motion.div><span className="sr">Cargando</span></Centro>;
+  return <Centro><motion.div animate={{ scale: [1, 1.07, 1] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}><Logo tamano={120} /></motion.div><span className="sr">{di('Cargando', 'Kargatzen')}</span></Centro>;
 }
 
 function PrimeraVez() {
@@ -126,10 +131,10 @@ function Presentacion() {
   return (
     <Centro>
       <Logo tamano={88} />
-      <h1>Presenta a los atletas</h1>
-      <p>Nombre, apodo y foto de los cuatro. Podrás cambiarlo cuando quieras.</p>
+      <h1>{di('Presenta a los atletas', 'Aurkeztu atletak')}</h1>
+      <p>{di('Nombre, apodo y foto de los cuatro. Podrás cambiarlo cuando quieras.', 'Lauren izena, ezizena eta argazkia. Nahi duzunean aldatu ahal izango duzu.')}</p>
       <ListaAtletas />
-      <Boton disabled={faltan > 0} onClick={() => intentar(() => inaugurar(codigo))}>{faltan > 0 ? `Faltan ${faltan}` : 'Que empiecen los juegos'}</Boton>
+      <Boton disabled={faltan > 0} onClick={() => intentar(() => inaugurar(codigo))}>{faltan > 0 ? di(`Faltan ${faltan}`, faltan === 1 ? 'Bat falta da' : `${faltan} falta dira`) : di('Que empiecen los juegos', 'Has daitezela jokoak')}</Boton>
     </Centro>
   );
 }
@@ -138,8 +143,8 @@ function QuienEres() {
   const { atleta } = useAlmacen();
   return (
     <Centro>
-      <h1>¿Quién eres?</h1>
-      <p>Lo recordaremos en este móvil. Y sí, se puede saber quién apunta cada resultado.</p>
+      <h1>{di('¿Quién eres?', 'Nor zara?')}</h1>
+      <p>{di('Lo recordaremos en este móvil. Y sí, se puede saber quién apunta cada resultado.', 'Mugikor honetan gogoratuko dugu. Eta bai, jakin daiteke nork apuntatzen duen emaitza bakoitza.')}</p>
       <div className="quien">
         {IDS.map((id, i) => (
           <motion.div key={id} initial={{ opacity: 0, y: 40, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...REBOTE, delay: 0.1 + i * 0.07 }}>
@@ -193,11 +198,11 @@ function EnAntena({ ocupado }: { ocupado: boolean }) {
 }
 
 const TABS: { id: Pestana; texto: string; Ico: typeof IcoPodio }[] = [
-  { id: 'ranking', texto: 'Ranking', Ico: IcoPodio },
-  { id: 'partidos', texto: 'Partidos', Ico: IcoPartidos },
-  { id: 'atletas', texto: 'Atletas', Ico: IcoAtletas },
-  { id: 'datos', texto: 'Datos', Ico: IcoDatos },
-  { id: 'mas', texto: 'Más', Ico: IcoMas },
+  { id: 'ranking', texto: di('Ranking', 'Sailkapena'), Ico: IcoPodio },
+  { id: 'partidos', texto: di('Partidos', 'Partidak'), Ico: IcoPartidos },
+  { id: 'atletas', texto: di('Atletas', 'Atletak'), Ico: IcoAtletas },
+  { id: 'datos', texto: di('Datos', 'Datuak'), Ico: IcoDatos },
+  { id: 'mas', texto: di('Más', 'Gehiago'), Ico: IcoMas },
 ];
 
 function Barra() {
@@ -205,7 +210,7 @@ function Barra() {
   const tareas = useTareasVotacion();
   const ref = useRef<HTMLElement>(null);
   return (
-    <nav ref={ref} className="pestanas" role="tablist" aria-label="Secciones">
+    <nav ref={ref} className="pestanas" role="tablist" aria-label={di('Secciones', 'Atalak')}>
       {TABS.map(({ id, texto, Ico }) => {
         const activa = nav.pestana === id;
         return (

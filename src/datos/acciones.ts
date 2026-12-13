@@ -6,6 +6,8 @@ import { IDS, type Atleta, type AtletaId, type Ceremonia, type Datos, type Duelo
 import { recordarSala } from './admin';
 import { db } from './firebase';
 import { codigoNuevo, guardarMisVotos } from './sesion';
+import { nork } from '../nucleo/euskara';
+import { di } from '../nucleo/idioma';
 
 /** Error con un mensaje pensado para enseñarlo en pantalla. */
 export class Aviso extends Error {}
@@ -25,8 +27,8 @@ async function confirmar(p: Promise<unknown>): Promise<'guardado' | 'pendiente'>
   } catch (e) {
     if (e instanceof Aviso) throw e;
     throw new Aviso((e as { code?: string }).code === 'permission-denied'
-      ? 'La organización no te deja hacer eso.'
-      : 'Algo ha fallado. Prueba otra vez.');
+      ? di('La organización no te deja hacer eso.', 'Antolakuntzak ez dizu hori egiten uzten.')
+      : di('Algo ha fallado. Prueba otra vez.', 'Zerbaitek huts egin du. Saiatu berriro.'));
   }
 }
 
@@ -60,7 +62,7 @@ export const inaugurar = (sala: string) => confirmar(updateDoc(en(sala), { confi
 /* ───────────── Pruebas (admin) ───────────── */
 
 const siguienteOrden = (d: Datos) => Math.max(-1, ...d.pruebas.map((x) => x.orden)) + 1;
-const nombre = (d: Datos, a: AtletaId) => d.atletas.find((x) => x.id === a)?.nombre ?? 'Ese atleta';
+const nombre = (d: Datos, a: AtletaId) => d.atletas.find((x) => x.id === a)?.nombre ?? di('Ese atleta', 'Atleta');
 
 export const crearPrueba = (sala: string, d: Datos, p: DatosPrueba) =>
   confirmar(setDoc(refPruebaNueva(sala), nuevaPrueba(p, siguienteOrden(d))));
@@ -71,7 +73,7 @@ export const crearDesempate = (sala: string, d: Datos, p: DatosPrueba, grupo: At
 export async function editarPrueba(sala: string, d: Datos, p: Prueba, cambio: DatosPrueba) {
   const jugada = d.resultados.some((r) => r.prueba === p.id);
   if (jugada && (cambio.tipo !== p.tipo || cambio.marcador !== p.marcador)) {
-    throw new Aviso('Ya hay resultados: no puedes cambiar el tipo ni el marcador.');
+    throw new Aviso(di('Ya hay resultados: no puedes cambiar el tipo ni el marcador.', 'Badaude emaitzak: ezin dira mota eta markagailua aldatu.'));
   }
   return confirmar(updateDoc(en(sala, 'pruebas', p.id), { ...cambio }));
 }
@@ -79,7 +81,7 @@ export async function editarPrueba(sala: string, d: Datos, p: Prueba, cambio: Da
 export async function borrarPrueba(sala: string, d: Datos, p: Prueba) {
   for (const a of p.exentos) {
     if (comodines(d, a).disponibles < 1) {
-      throw new Aviso(`${nombre(d, a)} ya ha puesto en otra prueba el comodín que le dio esta exención. Quítaselo primero.`);
+      throw new Aviso(di(`${nombre(d, a)} ya ha puesto en otra prueba el comodín que le dio esta exención. Quítaselo primero.`, `${nork(nombre(d, a))} beste proba batean jarri du salbuespen honek emandako komodina. Kendu lehenengo.`));
     }
   }
   const b = writeBatch(db);
@@ -103,12 +105,12 @@ const siNoHaJugado = (sala: string, p: Prueba, a: AtletaId, aplicar: (actual: Pr
 
 export async function alternarExencion(sala: string, d: Datos, p: Prueba, a: AtletaId) {
   const exento = p.exentos.includes(a);
-  if (exento && comodines(d, a).disponibles < 1) throw new Aviso(`${nombre(d, a)} ya ha puesto el comodín que le dio esta exención. Quítaselo primero.`);
-  if (!exento && participantesDe(p).length <= 2) throw new Aviso('Tienen que quedar al menos dos jugando.');
-  if (!exento && p.comodines.includes(a)) throw new Aviso(`${nombre(d, a)} tiene aquí su x2. Quítaselo antes de marcar la exención.`);
+  if (exento && comodines(d, a).disponibles < 1) throw new Aviso(di(`${nombre(d, a)} ya ha puesto el comodín que le dio esta exención. Quítaselo primero.`, `${nork(nombre(d, a))} jarri du jada salbuespen honek emandako komodina. Kendu lehenengo.`));
+  if (!exento && participantesDe(p).length <= 2) throw new Aviso(di('Tienen que quedar al menos dos jugando.', 'Gutxienez bik jokatu behar dute.'));
+  if (!exento && p.comodines.includes(a)) throw new Aviso(di(`${nombre(d, a)} tiene aquí su x2. Quítaselo antes de marcar la exención.`, `${nork(nombre(d, a))} hemen dauka bere x2a. Kendu salbuespena markatu aurretik.`));
   return siNoHaJugado(sala, p, a, (x) => ({
     exentos: exento ? x.exentos.filter((e) => e !== a) : [...new Set([...x.exentos, a])],
-  }), p.tipo === 'conjunta' ? 'La partida ya se ha jugado.' : `${nombre(d, a)} ya ha jugado en esta prueba: no se le puede eximir.`);
+  }), p.tipo === 'conjunta' ? di('La partida ya se ha jugado.', 'Partida jokatuta dago jada.') : di(`${nombre(d, a)} ya ha jugado en esta prueba: no se le puede eximir.`, `${nork(nombre(d, a))} jokatu du jada proba honetan: ezin da libre utzi.`));
 }
 
 export async function alternarComodin(sala: string, d: Datos, p: Prueba, a: AtletaId) {
@@ -117,7 +119,7 @@ export async function alternarComodin(sala: string, d: Datos, p: Prueba, a: Atle
   if (pega) throw new Aviso(pega);
   return siNoHaJugado(sala, p, a, (x) => ({
     comodines: puesto ? x.comodines.filter((c) => c !== a) : [...new Set([...x.comodines, a])],
-  }), `${nombre(d, a)} ya ha jugado aquí: el x2 está bloqueado.`);
+  }), di(`${nombre(d, a)} ya ha jugado aquí: el x2 está bloqueado.`, `${nork(nombre(d, a))} jokatu du jada hemen: x2a blokeatuta dago.`));
 }
 
 /* ───────────── Resultados (cualquiera) ───────────── */
@@ -138,8 +140,8 @@ export async function guardarResultado(sala: string, r: NuevoResultado, yo: Atle
     }));
   } catch {
     throw new Aviso(existente
-      ? 'No se ha podido corregir. Puede que la prueba ya esté cerrada.'
-      : 'No se ha podido apuntar. Puede que alguien se te haya adelantado o que la prueba ya esté cerrada.');
+      ? di('No se ha podido corregir. Puede que la prueba ya esté cerrada.', 'Ezin izan da zuzendu. Baliteke proba itxita egotea.')
+      : di('No se ha podido apuntar. Puede que alguien se te haya adelantado o que la prueba ya esté cerrada.', 'Ezin izan da apuntatu. Baliteke norbaitek aurrea hartu izana edo proba itxita egotea.'));
   }
 }
 
@@ -154,7 +156,7 @@ export const abrirVotacion = (sala: string, abrir: boolean) =>
 
 export async function proponer(sala: string, yo: AtletaId, tipo: TipoPropuesta, texto: string, existente?: string) {
   const limpio = texto.trim().replace(/\s+/g, ' ');
-  if (limpio.length < 3) throw new Aviso('Cuéntanos un poco más.');
+  if (limpio.length < 3) throw new Aviso(di('Cuéntanos un poco más.', 'Kontatu zerbait gehiago.'));
   let id = existente;
   if (id) {
     await confirmar(updateDoc(en(sala, 'propuestas', id), { texto: limpio }));
@@ -178,7 +180,7 @@ export async function votar(sala: string, yo: AtletaId, tipo: TipoPropuesta, pro
   try {
     await confirmar(b.commit());
   } catch {
-    throw new Aviso('Voto nulo: no puedes votar tu propia propuesta.');
+    throw new Aviso(di('Voto nulo: no puedes votar tu propia propuesta.', 'Boto baliogabea: ezin diozu zeure proposamenari botoa eman.'));
   }
   guardarMisVotos(sala, yo, (v) => { v.vote[tipo] = propuesta; });
 }

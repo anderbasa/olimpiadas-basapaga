@@ -4,14 +4,19 @@ import { PASOS } from '../datos/acciones';
 import { useAlmacen } from '../datos/almacen';
 import { CONFIG } from '../config';
 import type { AtletaId, Ceremonia as TCeremonia, Medalla, Veredicto } from '../nucleo/tipos';
-import { campeon, g, plural, puntos } from '../nucleo/texto';
+import { campeon, g, MEDALLA, plural, puntos } from '../nucleo/texto';
 import { Avatar, Boton, Pulsable, REBOTE } from '../ui/basicos';
 import { confeti } from '../ui/confeti';
 import { activarSonido, sonidoListo, tocar } from '../ui/fanfarria';
 import { IcoCerrar, IcoSilencio, IcoSonido } from '../ui/iconos';
 import { Logo } from '../ui/Logo';
+import { noren } from '../nucleo/euskara';
+import { di } from '../nucleo/idioma';
 
-const NOMBRE_PASO = ['Apertura', 'Bronce', 'Plata', 'Oro', 'Premio', 'Castigo', 'Foto final'];
+const NOMBRE_PASO = di(
+  ['Apertura', 'Bronce', 'Plata', 'Oro', 'Premio', 'Castigo', 'Foto final'],
+  ['Irekiera', 'Brontzea', 'Zilarra', 'Urrea', 'Saria', 'Zigorra', 'Argazkia'],
+);
 const REDOBLE: Partial<Record<(typeof PASOS)[number], number>> = { bronce: 1800, plata: 2200, oro: 3400 };
 
 export function Ceremonia({ c, paso, tele, mandos, alSalir }: {
@@ -35,7 +40,7 @@ export function Ceremonia({ c, paso, tele, mandos, alSalir }: {
           <Escena key="apertura">
             <Logo dibujar tamano={tele ? '34vh' : 'min(52vw, 230px)'} fondo="#13244f" negro="#e6ecf8" />
             <motion.p className="sobre" style={{ marginTop: '1.2rem' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>{CONFIG.nombre}</motion.p>
-            <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ ...REBOTE, delay: 1.8 }}>Ceremonia de clausura</motion.h1>
+            <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ ...REBOTE, delay: 1.8 }}>{di('Ceremonia de clausura', 'Itxiera-ekitaldia')}</motion.h1>
           </Escena>
         )}
         {(enPodio || nombre === 'final') && (
@@ -48,16 +53,16 @@ export function Ceremonia({ c, paso, tele, mandos, alSalir }: {
       </AnimatePresence>
 
       <div className="cer-arriba">
-        {alSalir ? <Pulsable className="redondo noche" style={{ width: 42, height: 42 }} aria-label="Salir de la ceremonia" onClick={alSalir}><IcoCerrar /></Pulsable> : <span />}
-        <Pulsable className="redondo noche" style={{ width: 42, height: 42 }} aria-label={sonido ? 'Quitar el sonido' : 'Poner la fanfarria'} aria-pressed={sonido}
+        {alSalir ? <Pulsable className="redondo noche" style={{ width: 42, height: 42 }} aria-label={di('Salir de la ceremonia', 'Irten zeremoniatik')} onClick={alSalir}><IcoCerrar /></Pulsable> : <span />}
+        <Pulsable className="redondo noche" style={{ width: 42, height: 42 }} aria-label={sonido ? di('Quitar el sonido', 'Kendu soinua') : di('Poner la fanfarria', 'Jarri fanfarrea')} aria-pressed={sonido}
           onClick={async () => { if (sonido) { setSonido(false); return; } await activarSonido(); setSonido(true); suena.current = true; toque('puesto'); }}>{sonido ? <IcoSonido /> : <IcoSilencio />}</Pulsable>
       </div>
       {mandos && (
         <div className="cer-mandos">
-          {paso > 0 && <Boton tono="noche" onClick={() => mandos.ir(paso - 1)}>Atrás</Boton>}
+          {paso > 0 && <Boton tono="noche" onClick={() => mandos.ir(paso - 1)}>{di('Atrás', 'Atzera')}</Boton>}
           {paso < PASOS.length - 1
-            ? <Boton tono="oro" style={{ flex: 1, maxWidth: 320 }} onClick={() => mandos.ir(paso + 1)}>Siguiente: {NOMBRE_PASO[paso + 1].toLowerCase()}</Boton>
-            : <Boton tono="oro" style={{ flex: 1, maxWidth: 320 }} onClick={mandos.terminar}>Apagar la llama</Boton>}
+            ? <Boton tono="oro" style={{ flex: 1, maxWidth: 320, minWidth: 0 }} onClick={() => mandos.ir(paso + 1)}>{di('Siguiente', 'Hurrengoa')}: {NOMBRE_PASO[paso + 1].toLowerCase()}</Boton>
+            : <Boton tono="oro" style={{ flex: 1, maxWidth: 320, minWidth: 0 }} onClick={mandos.terminar}>{di('Apagar la llama', 'Itzali sugarra')}</Boton>}
         </div>
       )}
     </motion.div>
@@ -129,16 +134,16 @@ function Podio({ c, hasta, final, espera, toque, tele }: { c: TCeremonia; hasta:
     <>
       <div style={{ minHeight: '7rem', display: 'grid', alignContent: 'end', marginBottom: '1.4rem' }}>
         <AnimatePresence mode="wait">
-          {final ? <motion.div key="f" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}><h1>Esto ha sido todo, familia</h1><p className="sobre" style={{ margin: '0.5rem 0 0' }}>Nos vemos en el próximo turrón.</p></motion.div>
+          {final ? <motion.div key="f" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}><h1>{di('Esto ha sido todo, familia', 'Hau izan da dena, familia')}</h1><p className="sobre" style={{ margin: '0.5rem 0 0' }}>{di('Nos vemos en el próximo turrón.', 'Hurrengo turroian ikusiko dugu elkar.')}</p></motion.div>
             : !listo ? (
               <motion.div key={`s${hasta}`} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-                <p className="sobre">{hasta === 3 ? 'Y el oro olímpico de las Navidades es para…' : `Medalla de ${hasta === 1 ? 'bronce' : 'plata'} para…`}</p>
-                <motion.h1 animate={{ opacity: [1, 0.35, 1] }} transition={{ duration: 0.9, repeat: Infinity }}>{hasta === 3 ? 'Redoble' : `Puesto ${puesto}`}</motion.h1>
+                <p className="sobre">{hasta === 3 ? di('Y el oro olímpico de las Navidades es para…', 'Eta Gabonetako urre olinpikoa, norentzat eta…') : di(`Medalla de ${hasta === 1 ? 'bronce' : 'plata'} para…`, `${hasta === 1 ? 'Brontzezko' : 'Zilarrezko'} domina, norentzat eta…`)}</p>
+                <motion.h1 animate={{ opacity: [1, 0.35, 1] }} transition={{ duration: 0.9, repeat: Infinity }}>{hasta === 3 ? di('Redoble', 'Danbor-hotsa') : di(`Puesto ${puesto}`, `${puesto}. postua`)}</motion.h1>
               </motion.div>
             ) : (
               <motion.div key={`r${hasta}`} initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', bounce: 0.45, duration: 0.7, delay: 0.25 }}>
-                {hasta === 3 ? <><p className="sobre">{campeon(ganador)} de las Olimpiadas Basapaga</p><h1 style={{ color: '#ffd45c' }}>¡{ganador.nombre}!</h1></>
-                  : <><p className="sobre">{hasta === 1 ? 'Bronce' : 'Plata'}, con {plural(c.puestos.find((x) => x.atleta === c.podio[puesto - 1])!.puntos, 'punto', 'puntos')}</p><h1>¡{atleta(c.podio[puesto - 1]).nombre}!</h1></>}
+                {hasta === 3 ? <><p className="sobre">{campeon(ganador)}</p><h1 style={{ color: '#ffd45c' }}>{di(`¡${ganador.nombre}!`, `${ganador.nombre}!`)}</h1></>
+                  : <><p className="sobre">{MEDALLA[hasta === 1 ? 'bronce' : 'plata']}{di(', con', ':')} {plural(c.puestos.find((x) => x.atleta === c.podio[puesto - 1])!.puntos, 'punto', 'puntos', 'puntu')}</p><h1>{di(`¡${atleta(c.podio[puesto - 1]).nombre}!`, `${atleta(c.podio[puesto - 1]).nombre}!`)}</h1></>}
               </motion.div>
             )}
         </AnimatePresence>
@@ -191,19 +196,19 @@ function Sentencia({ tipo, v, id, toque, tele }: { tipo: 'premio' | 'castigo'; v
         <Avatar id={id} t={tele ? '11rem' : '8.5rem'} />
         <span style={{ position: 'absolute', right: '-0.7rem', bottom: '-0.5rem', fontSize: tele ? '4rem' : '3.2rem', lineHeight: 1 }}>{premio ? '🏆' : '🏮'}</span>
       </motion.div>
-      <p className="sobre" style={{ marginTop: '1.4rem' }}>{premio ? `El premio para ${a.nombre}` : `${g(a.trato, 'El último', 'La última', 'En el último lugar')}: ${a.nombre}. El castigo es…`}</p>
+      <p className="sobre" style={{ marginTop: '1.4rem' }}>{premio ? di(`El premio para ${a.nombre}`, `${noren(a.nombre)}tzako saria`) : di(`${g(a.trato, 'El último', 'La última', 'En el último lugar')}: ${a.nombre}. El castigo es…`, `Azkena: ${a.nombre}. Eta zigorra…`)}</p>
       <motion.div layout className={`veredicto ${fin ? (premio ? 'oro brilla' : 'rojo') : ''}`} style={{ position: 'relative' }}
         animate={fin ? { scale: [1, 1.1, 1] } : { scale: 1 }} transition={{ duration: 0.5 }}>
         {fin || !n ? (
           <motion.span key={fin ? 'fin' : 'nada'} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', bounce: 0.4, duration: 0.6 }}>
-            {fin ? (v?.texto ?? (premio ? 'Nadie propuso nada: abrazo colectivo' : 'Nadie propuso nada: se libra por esta vez')) : '…'}
+            {fin ? (v?.texto ?? (premio ? di('Nadie propuso nada: abrazo colectivo', 'Inork ez zuen ezer proposatu: besarkada denon artean') : di('Nadie propuso nada: se libra por esta vez', 'Inork ez zuen ezer proposatu: oraingoan libratu da'))) : '…'}
           </motion.span>
         ) : <motion.span key={giro} initial={{ y: 34, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.07 }}>{enRuleta}</motion.span>}
       </motion.div>
       <div style={{ minHeight: '3.2rem', marginTop: '1rem' }}>
         {fin && v ? <motion.p className="sobre" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>
-          {v.autor && `Idea de ${atleta(v.autor).nombre}, `}{v.votos ? `con ${plural(v.votos, 'voto', 'votos')}` : 'sin votos'}{n > 0 && ', por sorteo'}</motion.p>
-          : n > 0 && <p className="sobre">Empate a votos: decide el azar</p>}
+          {v.autor && di(`Idea de ${atleta(v.autor).nombre}, `, `${noren(atleta(v.autor).nombre)} ideia, `)}{v.votos ? di(`con ${plural(v.votos, 'voto', 'votos', '')}`, v.votos === 1 ? 'boto batekin' : `${v.votos} botorekin`) : di('sin votos', 'botorik gabe')}{n > 0 && di(', por sorteo', ', zozketaz')}</motion.p>
+          : n > 0 && <p className="sobre">{di('Empate a votos: decide el azar', 'Botoetan berdinketa: zoriak erabakiko du')}</p>}
       </div>
     </motion.div>
   );

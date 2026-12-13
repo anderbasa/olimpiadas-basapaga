@@ -5,6 +5,7 @@ import { Hoja } from './Hoja';
 import { Boton, MUELLE, Pulsable, REBOTE } from './basicos';
 import { IcoAtras } from './iconos';
 import { aterrizar, despegar } from './vuelo';
+import { di } from '../nucleo/idioma';
 
 export type Pestana = 'ranking' | 'partidos' | 'atletas' | 'datos' | 'mas';
 export const PESTANAS: Pestana[] = ['ranking', 'partidos', 'atletas', 'datos', 'mas'];
@@ -157,7 +158,7 @@ export function Navegador({ pantallas, rutas, barra, flotante }: {
               <p>{pregunta.texto}</p>
               <div className="pila">
                 <Boton ancho tono={pregunta.peligro ? 'peligro' : ''} onClick={() => responder(true)}>{pregunta.aceptar}</Boton>
-                <Boton ancho tono="gris" onClick={() => responder(false)}>Cancelar</Boton>
+                <Boton ancho tono="gris" onClick={() => responder(false)}>{di('Cancelar', 'Utzi')}</Boton>
               </div>
             </motion.div>
           </motion.div>
@@ -206,7 +207,7 @@ export function Pantalla({ titulo, subtitulo, atras, derecha, oculto, children }
       <header className="barra">
         <motion.div className="barra-fondo" style={{ opacity: fondo }} />
         <div className="barra-filas">
-          {atras ? <Pulsable className="atras" onClick={nav.volver}><IcoAtras />Atrás</Pulsable> : <span />}
+          {atras ? <Pulsable className="atras" onClick={nav.volver}><IcoAtras />{di('Atrás', 'Atzera')}</Pulsable> : <span />}
           <motion.div className="barra-titulo corta" aria-hidden style={{ opacity: visible, y: sube }}>{titulo}</motion.div>
           <div className="barra-der">{derecha}</div>
         </div>

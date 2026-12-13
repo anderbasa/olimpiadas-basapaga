@@ -2,8 +2,9 @@ import { useEffect, useId, type ButtonHTMLAttributes, type CSSProperties, type R
 import { motion, useSpring, useTransform, type HTMLMotionProps } from 'motion/react';
 import { useAlmacen } from '../datos/almacen';
 import type { AtletaId, Medalla as TMedalla } from '../nucleo/tipos';
-import { puntos } from '../nucleo/texto';
+import { MEDALLA, puntos } from '../nucleo/texto';
 import { IcoBaja, IcoSube } from './iconos';
+import { di } from '../nucleo/idioma';
 
 /** Muelles de la casa. El rebote se reserva para lo que tiene peso o entra en escena. */
 export const MUELLE = { type: 'spring', bounce: 0, duration: 0.42 } as const;
@@ -45,22 +46,22 @@ export function Foto({ nombre, color, foto, t = 48, vuela, className = '' }: { n
 
 export function Medalla({ tipo, t = 26, children, retraso = 0 }: { tipo: TMedalla | 'vacia'; t?: number | string; children?: ReactNode; retraso?: number }) {
   return (
-    <span className={`medalla ${tipo}`} style={{ '--t': typeof t === 'number' ? `${t}px` : t, '--d': `${retraso}s` } as CSSProperties} role="img" aria-label={tipo === 'vacia' ? 'Sin medalla' : `Medalla de ${tipo}`}>
+    <span className={`medalla ${tipo}`} style={{ '--t': typeof t === 'number' ? `${t}px` : t, '--d': `${retraso}s` } as CSSProperties} role="img" aria-label={tipo === 'vacia' ? di('Sin medalla', 'Dominarik ez') : di(`Medalla de ${tipo}`, MEDALLA[tipo])}>
       <span style={{ position: 'relative' }}>{children}</span>
     </span>
   );
 }
 
-export const X2 = ({ children }: { children?: ReactNode }) => <span className="x2" title="Comodín: puntos dobles">×2{children}</span>;
+export const X2 = ({ children }: { children?: ReactNode }) => <span className="x2" title={di('Comodín: puntos dobles', 'Komodina: puntu bikoitzak')}>×2{children}</span>;
 export const Emoji = ({ children, t }: { children: ReactNode; t?: number | string }) => (
   <span className="emoji" aria-hidden style={t ? ({ '--t': typeof t === 'number' ? `${t}px` : t } as CSSProperties) : undefined}>{children}</span>
 );
 
 export function Flecha({ n }: { n: number }) {
-  if (!n) return <span className="flecha igual" aria-label="Sin cambios">–</span>;
+  if (!n) return <span className="flecha igual" aria-label={di('Sin cambios', 'Aldaketarik ez')}>–</span>;
   const sube = n > 0;
   return (
-    <span className={`flecha ${sube ? 'sube' : 'baja'}`} aria-label={`${sube ? 'Sube' : 'Baja'} ${Math.abs(n)}`}>
+    <span className={`flecha ${sube ? 'sube' : 'baja'}`} aria-label={`${sube ? di('Sube', 'Gora') : di('Baja', 'Behera')} ${Math.abs(n)}`}>
       {sube ? <IcoSube /> : <IcoBaja />}{Math.abs(n)}
     </span>
   );
