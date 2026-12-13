@@ -1,0 +1,161 @@
+rules_version = '2';
+
+// Olimpiadas Basapaga · reglas de seguridad
+//
+// - Configuración (sala, atletas, pruebas, ceremonia): solo escribe el admin.
+// - Resultados, propuestas y votos: escribe cualquiera que tenga el enlace con el código,
+//   pero solo con la forma correcta y en el momento correcto.
+// - Votos y autoría de las propuestas: no los puede leer nadie salvo el admin.
+//
+// 'npm run reglas -- TU_UID' genera una copia lista para pegar en la consola de Firebase.
+
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function esAdmin() {
+      return request.auth != null && request.auth.uid == 'UID_DEL_ADMIN';
+    }
+
+    match /admin/{doc} {
+      allow read, write: if esAdmin();
+    }
+
+    match /salas/{s} {
+      // Se puede abrir una sala si sabes su código, pero no pedir la lista de salas.
+      allow get: if true;
+      allow list, write: if esAdmin();
+
+      function sala() { return get(/databases/$(db)/documents/salas/$(s)).data; }
+      function prueba(id) { return get(/databases/$(db)/documents/salas/$(s)/pruebas/$(id)).data; }
+      function esAtleta(a) { return a in ['a1', 'a2', 'a3', 'a4']; }
+      function esTipo(t) { return t in ['premio', 'castigo']; }
+      function jugando() { return sala().fase in ['juego', 'votacion']; }
+      function abierta(p) { return p.cerradaEn == null && (sala().cierre == null || p.desempate != null); }
+
+      match /atletas/{id} {
+        allow read: if true;
+        allow write: if esAdmin();
+      }
+      match /fotos/{id} {
+        allow read: if true;
+        allow write: if esAdmin();
+      }
+      match /pruebas/{id} {
+        allow read: if true;
+        allow write: if esAdmin();
+      }
+      match /ceremonia/{id} {
+        allow read: if true;
+        allow write: if esAdmin();
+      }
+
+      // ───────────── Resultados ─────────────
+      function participa(p, a) {
+        return esAtleta(a) && !(a in p.exentos) && (p.desempate == null || a in p.desempate);
+      }
+      function esMarcador(n) { return n is int && n >= 0 && n <= 99999; }
+      function marcadorValido(d) {
+        return d.marcador is list && d.marcador.size() == 2
+          && esMarcador(d.marcador[0]) && esMarcador(d.marcador[1])
+          && d.ganador == (d.marcador[0] == d.marcador[1] ? 'tablas'
+            : d.marcador[0] > d.marcador[1] ? d.jugadores[0] : d.jugadores[1]);
+      }
+      function dueloValido(id, d, p) {
+        return d.keys().hasOnly(['clase', 'prueba', 'jugadores', 'marcador', 'ganador', 'autor', 'creado', 'editado', 'editadoPor'])
+          && p.tipo == 'liguilla'
+          && d.jugadores is list && d.jugadores.size() == 2
+          && participa(p, d.jugadores[0]) && participa(p, d.jugadores[1])
+          && d.jugadores[0] < d.jugadores[1]
+          && id == d.prueba + '__' + d.jugadores[0] + '__' + d.jugadores[1]
+          && (p.marcador == 'ninguno'
+            ? d.marcador == null && d.ganador in [d.jugadores[0], d.jugadores[1], 'tablas']
+            : marcadorValido(d));
+      }
+      function puntuacionValida(x) {
+        return x == null || (x is map && x.keys().hasOnly(['a1', 'a2', 'a3', 'a4'])
+          && x.get('a1', 0) is number && x.get('a2', 0) is number
+          && x.get('a3', 0) is number && x.get('a4', 0) is number);
+      }
+      function conjuntaValida(id, d, p) {
+        return d.keys().hasOnly(['clase', 'prueba', 'orden', 'puntuacion', 'autor', 'creado', 'editado', 'editadoPor'])
+          && p.tipo == 'conjunta'
+          && id == d.prueba + '__conjunta'
+          && d.orden is list && d.orden.size() >= 2
+          && d.orden.size() == (p.desempate == null ? 4 : p.desempate.size()) - p.exentos.size()
+          && d.orden.toSet().size() == d.orden.size()
+          && ['a1', 'a2', 'a3', 'a4'].hasAll(d.orden)
+          && !d.orden.hasAny(p.exentos)
+          && (p.desempate == null || p.desempate.hasAll(d.orden))
+          && puntuacionValida(d.puntuacion);
+      }
+      function resultadoValido(id) {
+        let d = request.resource.data;
+        let p = prueba(d.prueba);
+        return jugando() && (esAdmin() || abierta(p)) && esAtleta(d.autor)
+          && (d.clase == 'duelo' ? dueloValido(id, d, p) : d.clase == 'conjunta' && conjuntaValida(id, d, p));
+      }
+
+      match /resultados/{id} {
+        allow read: if true;
+        allow create: if resultadoValido(id)
+          && request.resource.data.creado == request.time
+          && request.resource.data.editado == null
+          && request.resource.data.editadoPor == null;
+        allow update: if resultadoValido(id)
+          && request.resource.data.creado == resource.data.creado
+          && request.resource.data.autor == resource.data.autor
+          && request.resource.data.editado == request.time
+          && esAtleta(request.resource.data.editadoPor);
+        allow delete: if esAdmin() || (jugando() && abierta(prueba(resource.data.prueba)));
+      }
+
+      // ───────────── Premio y castigo ─────────────
+      // La propuesta es pública (al abrir la votación), pero su autor va en otro documento secreto.
+      match /propuestas/{id} {
+        allow read: if esAdmin() || sala().fase != 'juego';
+        allow create: if sala().fase == 'juego'
+          && request.resource.data.keys().hasOnly(['tipo', 'texto'])
+          && esTipo(request.resource.data.tipo)
+          && textoValido(request.resource.data.texto)
+          && getAfter(/databases/$(db)/documents/salas/$(s)/autorias/$(id)).data.tipo == request.resource.data.tipo;
+        allow update: if sala().fase == 'juego'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['texto'])
+          && textoValido(request.resource.data.texto);
+        allow delete: if esAdmin();
+      }
+      function textoValido(t) { return t is string && t.size() >= 3 && t.size() <= 140; }
+
+      match /autorias/{id} {
+        allow read, delete: if esAdmin();
+        allow create: if sala().fase == 'juego'
+          && request.resource.data.keys().hasOnly(['atleta', 'tipo'])
+          && esAtleta(request.resource.data.atleta) && esTipo(request.resource.data.tipo)
+          && !exists(/databases/$(db)/documents/salas/$(s)/participacion/$(request.resource.data.atleta + '_propone_' + request.resource.data.tipo))
+          && existsAfter(/databases/$(db)/documents/salas/$(s)/participacion/$(request.resource.data.atleta + '_propone_' + request.resource.data.tipo));
+      }
+
+      // Quién ha propuesto y quién ha votado, sin decir qué.
+      match /participacion/{id} {
+        allow read: if true;
+        allow delete: if esAdmin();
+        allow create: if request.resource.data.keys().hasOnly(['atleta', 'accion', 'tipo'])
+          && esAtleta(request.resource.data.atleta) && esTipo(request.resource.data.tipo)
+          && id == request.resource.data.atleta + '_' + request.resource.data.accion + '_' + request.resource.data.tipo
+          && ((request.resource.data.accion == 'propone' && sala().fase == 'juego')
+            || (request.resource.data.accion == 'vota' && sala().fase == 'votacion'
+              && existsAfter(/databases/$(db)/documents/salas/$(s)/votos/$(request.resource.data.atleta + '_' + request.resource.data.tipo))));
+      }
+
+      match /votos/{id} {
+        allow read, delete: if esAdmin();
+        allow create, update: if sala().fase == 'votacion'
+          && request.resource.data.keys().hasOnly(['atleta', 'tipo', 'propuesta'])
+          && esAtleta(request.resource.data.atleta)
+          && id == request.resource.data.atleta + '_' + request.resource.data.tipo
+          && get(/databases/$(db)/documents/salas/$(s)/propuestas/$(request.resource.data.propuesta)).data.tipo == request.resource.data.tipo
+          && get(/databases/$(db)/documents/salas/$(s)/autorias/$(request.resource.data.propuesta)).data.atleta != request.resource.data.atleta
+          && existsAfter(/databases/$(db)/documents/salas/$(s)/participacion/$(request.resource.data.atleta + '_vota_' + request.resource.data.tipo));
+      }
+    }
+  }
+}

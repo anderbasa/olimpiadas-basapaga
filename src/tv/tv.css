@@ -1,0 +1,78 @@
+/* Todo en rem, y el rem depende del tamaño de la tele: se ve igual en 720p que en 4K. */
+html { font-size: min(1.25vw, 2.222vh); }
+body { cursor: none; }
+body.raton { cursor: auto; }
+.tv { position: absolute; inset: 0; overflow: hidden; background: var(--fondo); padding: 2rem 3rem 1.6rem; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1.3rem; }
+.tv-aros { position: absolute; right: -13rem; bottom: -16rem; width: 46rem; height: 46rem; opacity: 0.1; }
+.tv-cab { position: relative; display: flex; align-items: center; justify-content: space-between; z-index: 2; }
+.tv-marca { display: flex; align-items: center; gap: 1rem; font-size: 1.7rem; font-weight: 820; letter-spacing: -0.035em; line-height: 1; }
+.tv-marca svg { width: 4.6rem; height: 4.6rem; }
+.tv-cuenta { display: flex; align-items: center; gap: 1.5rem; padding: 0.7rem 1.6rem; border-radius: 1.6rem; background: #fff; box-shadow: var(--sombra); }
+.tv-cuenta .t { font-size: 1rem; font-weight: 600; color: var(--tinta2); max-width: 5.5rem; line-height: 1.15; }
+.tv-cuenta div div { display: grid; justify-items: center; min-width: 3rem; }
+.tv-cuenta > div { display: flex; gap: 0.7rem; }
+.tv-cuenta b { font-size: 2.2rem; font-weight: 820; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.tv-cuenta span { font-size: 0.85rem; color: var(--tinta2); font-weight: 550; }
+.tv-escena { position: relative; min-height: 0; }
+.tv-panel { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.1rem; }
+.tv-panel h1 { font-size: 3.6rem; font-weight: 870; letter-spacing: -0.05em; line-height: 1; }
+.tv-panel h1 small { font-size: 1.4rem; font-weight: 550; letter-spacing: -0.015em; color: var(--tinta2); margin-left: 1.1rem; }
+.tv-filas { display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 0.9rem; min-height: 0; }
+.tv-fila { position: relative; display: grid; grid-template-columns: 4rem auto minmax(0, 1fr) auto auto; align-items: center; gap: 1.8rem; padding: 0 2.4rem 0 1.4rem; border-radius: 1.8rem; background: #fff; box-shadow: var(--sombra); overflow: hidden; height: 100%; }
+.tv-fila::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 0.55rem; background: var(--aro); }
+.tv-fila.lider { background: linear-gradient(100deg, #fff 30%, #fff1c4 76%, #ffdf86 100%); }
+.tv-fila .n { font-size: 3.4rem; font-weight: 870; letter-spacing: -0.05em; text-align: center; color: var(--tinta3); }
+.tv-fila.lider .n { color: #8a5c00; }
+.tv-fila .nombre { font-size: 2.7rem; font-weight: 820; letter-spacing: -0.04em; line-height: 1.05; }
+.tv-fila .apodo { font-size: 1.35rem; color: var(--tinta2); }
+.tv-fila .total { font-size: 4.6rem; font-weight: 870; letter-spacing: -0.055em; line-height: 1; min-width: 9rem; text-align: right; }
+.tv-fila .flecha { font-size: 1.9rem; }
+.tv-fila .flecha svg { width: 1.9rem; height: 1.9rem; }
+.tv-fila .x2, .tv .x2 { font-size: 1.3rem; height: 2.2rem; border-radius: 0.6rem; padding: 0 0.7rem; }
+.tv-meds { display: flex; gap: 1.5rem; font-size: 2rem; font-weight: 760; }
+.tv-meds span { display: flex; align-items: center; gap: 0.5rem; }
+.tv-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 1rem; min-height: 0; }
+.tv-carta { border-radius: 1.8rem; background: #fff; box-shadow: var(--sombra); padding: 1.2rem 1.7rem; display: grid; align-content: center; gap: 0.8rem; overflow: hidden; font-size: 1.3rem; }
+.tv-carta .cab { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; color: var(--tinta2); font-size: 1.25rem; }
+.tv-carta .cronica { font-size: 1.25rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tv .partido { gap: 1rem; }
+.tv .partido .lado { font-size: 1.8rem; font-weight: 720; gap: 0.9rem; letter-spacing: -0.03em; }
+.tv .partido .marcador { font-size: 2.7rem; min-width: 7rem; letter-spacing: -0.04em; }
+.tv .partido .versus { font-size: 1.4rem; min-height: 3rem; min-width: 5rem; border-radius: 1.5rem; }
+.tv-vacio { display: grid; place-content: center; justify-items: center; text-align: center; font-size: 1.8rem; color: var(--tinta2); gap: 1rem; }
+.tv-vacio b { font-size: 3rem; color: var(--tinta); letter-spacing: -0.04em; }
+.tv-vacio div { font-size: 6rem; line-height: 1; }
+.tv-pie { position: relative; z-index: 2; display: flex; gap: 0.6rem; align-items: center; }
+.tv-pie i { position: relative; flex: 1; height: 0.4rem; border-radius: 0.2rem; background: rgba(18, 24, 40, 0.1); overflow: hidden; }
+.tv-pie i b { position: absolute; inset: 0; background: var(--azul); transform-origin: 0 50%; border-radius: 0.2rem; }
+
+.rotulo { position: absolute; inset: 0; z-index: 40; overflow: hidden; display: grid; place-items: center; color: #fff; }
+.rotulo .banda { position: absolute; inset: -10% -60% -10% 0; transform-origin: 0 50%; }
+.rotulo-aros { position: absolute; right: -9rem; bottom: -13rem; opacity: 0.13; }
+.rotulo .dentro { position: relative; display: grid; justify-items: center; gap: 1.6rem; text-align: center; width: 72rem; max-width: 94vw; }
+.rotulo .prueba { display: inline-flex; align-items: center; gap: 0.8rem; font-size: 1.9rem; font-weight: 700; padding: 0.5rem 1.6rem; border-radius: 2rem; background: rgba(255, 255, 255, 0.16); }
+.rotulo .duelo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2.6rem; width: 100%; }
+.rotulo .duelo > div { display: grid; justify-items: center; gap: 0.9rem; font-size: 3rem; font-weight: 820; letter-spacing: -0.04em; }
+.rotulo .tanteo { font-size: 10rem; font-weight: 900; letter-spacing: -0.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+.rotulo h2 { font-size: 4.2rem; font-weight: 900; letter-spacing: -0.045em; color: #ffd45c; }
+.rotulo p { font-size: 1.9rem; line-height: 1.3; max-width: 56rem; }
+.rotulo .orden { display: flex; align-items: end; gap: 2.2rem; }
+.rotulo .orden > div { display: grid; justify-items: center; gap: 0.7rem; font-size: 2rem; font-weight: 780; letter-spacing: -0.03em; }
+.tv .pop-logro { padding: 0; background: rgba(12, 16, 28, 0.55); z-index: 45; }
+.tv .pop-logro .tarjeta { width: 34rem; padding: 3rem; border-radius: 2.6rem; }
+.tv .pop-logro h2 { font-size: 3.4rem; }
+.tv-boton { position: absolute; z-index: 60; left: 50%; top: 2.6rem; translate: -50% 0; font-size: 1.2rem; min-height: 3.4rem; padding: 0 1.8rem; border-radius: 1.7rem; box-shadow: var(--sombra-alta); }
+
+.ceremonia.tele .cer-escena { padding: 2rem 3rem; }
+.ceremonia.tele .cer-escena h1 { font-size: 5.4rem; }
+.ceremonia.tele .sobre { font-size: 1.9rem; }
+.ceremonia.tele .podio { width: 50rem; gap: 0.8rem; }
+.ceremonia.tele .podio .nombre { font-size: 2.2rem; }
+.ceremonia.tele .podio .bloque b { font-size: 5rem; }
+.ceremonia.tele .podio .bloque.oro { height: 14rem; }
+.ceremonia.tele .podio .bloque.plata { height: 9.6rem; }
+.ceremonia.tele .podio .bloque.bronce { height: 6.6rem; }
+.ceremonia.tele .veredicto { width: 54rem; font-size: 3.4rem; min-height: 12rem; }
+.ceremonia.tele .cer-tabla { font-size: 1.7rem; }
+.tv .llegada { --med: 2rem; --ava: 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 2rem; }
+.tv .llegada .fila { font-size: 1.6rem; gap: 0.8rem; letter-spacing: -0.02em; }
