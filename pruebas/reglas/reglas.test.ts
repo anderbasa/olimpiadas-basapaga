@@ -10,12 +10,12 @@ const duelo = (p: string, m: number[] | null, ganador: string, x = {}) => ({ cla
 const conjunta = (p: string, orden: string[], x = {}) => ({ clase: 'conjunta', prueba: p, orden, puntuacion: null, autor: 'a1', creado: serverTimestamp(), editado: null, editadoPor: null, ...x });
 
 const nadie = () => env.unauthenticatedContext().firestore() as unknown as Firestore;
-const admin = () => env.authenticatedContext('UID_DEL_ADMIN').firestore() as unknown as Firestore;
+const admin = () => env.authenticatedContext(process.env.ADMIN ?? 'UID_DEL_ADMIN').firestore() as unknown as Firestore;
 const otro = () => env.authenticatedContext('primo-listillo').firestore() as unknown as Firestore;
 const fase = (f: string, x = {}) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore() as unknown as Firestore, S), { fase: f, cierre: null, configurada: true, ...x }));
 
 beforeAll(async () => {
-  env = await initializeTestEnvironment({ projectId: 'demo-basapaga', firestore: { rules: readFileSync('firestore.rules', 'utf8') } });
+  env = await initializeTestEnvironment({ projectId: 'demo-basapaga', firestore: { rules: readFileSync(process.env.REGLAS ?? 'firestore.rules', 'utf8') } });
 });
 beforeEach(async () => {
   await env.clearFirestore();
