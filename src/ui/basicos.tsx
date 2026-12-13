@@ -1,33 +1,34 @@
-import { useEffect, useId, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
-import { motion, useSpring, useTransform, type HTMLMotionProps } from 'motion/react';
+import { useEffect, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { motion, useSpring, useTransform } from 'motion/react';
 import { useAlmacen } from '../datos/almacen';
 import type { AtletaId, Medalla as TMedalla } from '../nucleo/tipos';
 import { MEDALLA, puntos } from '../nucleo/texto';
 import { IcoBaja, IcoSube } from './iconos';
 import { di } from '../nucleo/idioma';
 
-/** Muelles de la casa. El rebote se reserva para lo que tiene peso o entra en escena. */
-export const MUELLE = { type: 'spring', bounce: 0, duration: 0.42 } as const;
-export const REBOTE = { type: 'spring', bounce: 0.28, duration: 0.6 } as const;
-export const PULSAR = { type: 'spring', bounce: 0.35, duration: 0.35 } as const;
+/**
+ * Muelles de la casa. El rebote se reserva para lo que tiene peso o entra en escena.
+ * Lo que se repite mucho en pantalla (botones, tarjetas, pestañas) usa los mismos muelles desde
+ * estilos.css: los mueve el propio navegador y no se atascan aunque la app esté ocupada.
+ */
+export const MUELLE = { type: 'spring', bounce: 0, duration: 0.38 } as const;
+export const REBOTE = { type: 'spring', bounce: 0.28, duration: 0.55 } as const;
 
-/** Cualquier cosa que se pulsa: se hunde al instante y vuelve con muelle. */
-export function Pulsable({ hundir = 0.96, ...p }: HTMLMotionProps<'button'> & { hundir?: number }) {
-  return <motion.button type="button" whileTap={{ scale: hundir }} transition={PULSAR} {...p} />;
+/** Cualquier cosa que se pulsa: se hunde al instante y vuelve con muelle (ver pulsar.ts). */
+export function Pulsable({ hundir = 0.96, className = '', style, ...p }: ComponentProps<'button'> & { hundir?: number }) {
+  return <button type="button" className={`pulsable ${className}`} style={{ '--hundir': hundir, ...style } as CSSProperties} {...p} />;
 }
 
-export function Boton({ tono = '', ancho, chico, className = '', ...p }: HTMLMotionProps<'button'> & { tono?: string; ancho?: boolean; chico?: boolean }) {
+export function Boton({ tono = '', ancho, chico, className = '', ...p }: ComponentProps<'button'> & { tono?: string; ancho?: boolean; chico?: boolean }) {
   return <Pulsable className={`boton ${tono} ${ancho ? 'ancho' : ''} ${chico ? 'chico' : ''} ${className}`} {...p} />;
 }
 
-/** Tarjeta que entra con un rebote suave, escalonada según `i`. */
-export function Tarjeta({ i = 0, className = '', children, ...p }: HTMLMotionProps<'section'> & { i?: number }) {
-  return (
-    <motion.section className={`carta ${className}`} initial={{ opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ ...REBOTE, delay: Math.min(i, 7) * 0.045, opacity: { duration: 0.2, delay: Math.min(i, 7) * 0.045 } }} {...p}>
-      {children}
-    </motion.section>
-  );
+/**
+ * Tarjeta que entra con un rebote suave, escalonada según `i`, la primera vez que se ve su pantalla.
+ * Con `alto` (lo que suele medir) el navegador no la prepara hasta que está a punto de verse.
+ */
+export function Tarjeta({ i = 0, alto, className = '', style, ...p }: ComponentProps<'section'> & { i?: number; alto?: number }) {
+  return <section className={`carta entra ${alto ? 'luego' : ''} ${className}`} style={{ '--i': Math.min(i, 6), '--alto': alto && `${alto}px`, ...style } as CSSProperties} {...p} />;
 }
 
 export function Avatar({ id, t = 48, vuela, className = '' }: { id: AtletaId; t?: number | string; vuela?: boolean; className?: string }) {
@@ -76,12 +77,11 @@ export function Contador({ valor, duracion = 900 }: { valor: number; duracion?: 
 }
 
 export function Segmentos<T extends string>({ valor, opciones, alCambiar, etiqueta }: { valor: T; opciones: { id: T; texto: string }[]; alCambiar: (v: T) => void; etiqueta: string }) {
-  const id = useId();
   return (
-    <div className="segmentos" role="tablist" aria-label={etiqueta}>
+    <div className="segmentos" role="tablist" aria-label={etiqueta} style={{ '--n': opciones.length, '--k': opciones.findIndex((o) => o.id === valor) } as CSSProperties}>
+      <i className="luz" />
       {opciones.map((o) => (
         <button key={o.id} type="button" role="tab" aria-selected={o.id === valor} onClick={() => alCambiar(o.id)}>
-          {o.id === valor && <motion.i className="luz" layoutId={`luz${id}`} transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }} />}
           <span>{o.texto}</span>
         </button>
       ))}
@@ -92,7 +92,7 @@ export function Segmentos<T extends string>({ valor, opciones, alCambiar, etique
 export function Interruptor({ activo, ...p }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & { activo: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={activo} className="interruptor" {...p}>
-      <motion.i animate={{ x: activo ? 21 : 0 }} initial={false} transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }} />
+      <i />
     </button>
   );
 }
@@ -106,5 +106,5 @@ export const Vacio = ({ emoji, titulo, children }: { emoji: string; titulo: stri
 );
 
 export function Progreso({ valor }: { valor: number }) {
-  return <div className="progreso" aria-hidden><motion.i initial={false} animate={{ scaleX: valor }} transition={MUELLE} /></div>;
+  return <div className="progreso" aria-hidden><i style={{ transform: `scaleX(${valor})` }} /></div>;
 }

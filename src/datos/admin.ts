@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { doc, getDocFromServer, setDoc } from 'firebase/firestore';
-import { app, db, SIMULADOR } from './firebase';
+import { SIMULADOR } from './entorno';
 import { guardarCodigo, ponerBandera, tieneBandera } from './sesion';
+import { sinCambiarDeVersion } from './version';
 
 /**
  * Sesión del admin. La librería de login solo se descarga si se usa:
@@ -18,7 +18,7 @@ const oyentes = new Set<() => void>();
 const poner = (e: EstadoAdmin) => { estado = e; oyentes.forEach((f) => f()); };
 
 const cargarAuth = async () => {
-  const m = await import('firebase/auth');
+  const [m, { app }] = await Promise.all([import('firebase/auth'), import('./firebase')]);
   const auth = m.getAuth(app);
   if (SIMULADOR && !auth.emulatorConfig) m.connectAuthEmulator(auth, 'http://127.0.0.1:9199', { disableWarnings: true });
   return { m, auth };
@@ -27,19 +27,19 @@ const cargarAuth = async () => {
 /** Safari bloquea la ventana de Google si la librería aún se está descargando: se adelanta la descarga. */
 export const prepararAdmin = () => { cargarAuth().catch(() => {}); };
 
-/** El documento admin/yo solo lo puede leer el admin: si se deja leer, eres tú. */
 async function comprobar(uid: string) {
   try {
-    const yo = await getDocFromServer(doc(db, 'admin', 'yo'));
+    const { salaDelAdmin } = await import('./escrituras');
+    const sala = await salaDelAdmin();
     ponerBandera('admin');
-    poner({ tipo: 'si', sala: (yo.data()?.sala as string) ?? null });
+    poner({ tipo: 'si', sala });
   } catch (e) {
     if ((e as { code?: string }).code !== 'permission-denied') throw e;
     poner({ tipo: 'intruso', uid });
   }
 }
 
-export async function entrarComoAdmin() {
+export const entrarComoAdmin = () => sinCambiarDeVersion(async () => {
   const { m, auth } = await cargarAuth();
   const cred = SIMULADOR
     ? await m.signInWithCredential(auth, m.GoogleAuthProvider.credential(
@@ -47,7 +47,7 @@ export async function entrarComoAdmin() {
     : await m.signInWithPopup(auth, new m.GoogleAuthProvider());
   poner({ tipo: 'comprobando' });
   try { await comprobar(cred.user.uid); } catch (e) { poner({ tipo: 'no' }); throw e; }
-}
+});
 
 export async function salirDeAdmin() {
   const { auth } = await cargarAuth();
@@ -73,7 +73,7 @@ export const useAdmin = () => {
 };
 
 export async function recordarSala(sala: string) {
-  await setDoc(doc(db, 'admin', 'yo'), { sala });
+  await (await import('./escrituras')).apuntarSalaDelAdmin(sala);
   guardarCodigo(sala);
   poner({ tipo: 'si', sala });
 }

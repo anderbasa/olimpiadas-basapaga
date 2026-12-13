@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { crearSala, inaugurar, irAlPaso, PASOS, terminarCeremonia } from './datos/acciones';
 import { prepararAdmin, useAdmin } from './datos/admin';
 import { ProveedorAlmacen, useAlmacen, useCarga } from './datos/almacen';
-import { configurado } from './datos/firebase';
+import { configurado } from './datos/entorno';
 import { fijarEnlace, guardarCodigo, guardarYo, ponerBandera, useBandera, useCodigo, useYo } from './datos/sesion';
 import { IDS } from './nucleo/tipos';
 import { Atletas, Perfil } from './pantallas/Atletas';
@@ -19,10 +19,10 @@ import { Ranking } from './pantallas/Ranking';
 import { Reglamento } from './pantallas/Reglamento';
 import { useTareasVotacion, Votacion } from './pantallas/Votacion';
 import { Avisos, intentar, PopLogro, useRetransmision } from './ui/avisos';
-import { Avatar, Boton, Pulsable, PULSAR, REBOTE } from './ui/basicos';
+import { Avatar, Boton, Pulsable, REBOTE } from './ui/basicos';
 import { IcoAtletas, IcoDatos, IcoMas, IcoPartidos, IcoPodio } from './ui/iconos';
 import { Logo } from './ui/Logo';
-import { Navegador, PESTANAS, useNav, type Pestana, type Ruta } from './ui/navegacion';
+import { Navegador, PESTANAS, useNav, usePestana, type Pestana, type Ruta } from './ui/navegacion';
 import { CONFIG } from './config';
 import { cambiarIdioma, di, idioma } from './nucleo/idioma';
 
@@ -94,6 +94,7 @@ function ConSala() {
   const introVista = useBandera('intro');
   const [repetirIntro, setRepetirIntro] = useState(false);
   const yo = useYo();
+  const verIntro = useCallback(() => setRepetirIntro(true), []);
 
   if (carga.tipo === 'cargando') return <Cargando />;
   if (carga.tipo === 'error') return <Centro><Logo tamano={110} /><h1>{di('Se ha ido la luz en el estadio', 'Argia joan da estadioan')}</h1><p>{di('No hay forma de conectar con la base de datos. Comprueba la conexión y vuelve a intentarlo.', 'Ezin da datu-basearekin konektatu. Egiaztatu konexioa eta saiatu berriro.')}</p><Boton onClick={() => location.reload()}>{di('Reintentar', 'Saiatu berriro')}</Boton></Centro>;
@@ -110,14 +111,15 @@ function ConSala() {
   const conIntro = !introVista || repetirIntro;
   return (
     <>
-      {yo ? <Dentro verIntro={() => setRepetirIntro(true)} /> : introVista && <QuienEres />}
+      {yo ? <Dentro verIntro={verIntro} /> : introVista && <QuienEres />}
       <AnimatePresence>{conIntro && <Intro key="intro" alAcabar={() => { ponerBandera('intro'); setRepetirIntro(false); }} />}</AnimatePresence>
     </>
   );
 }
 
 function Cargando() {
-  return <Centro><motion.div animate={{ scale: [1, 1.07, 1] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}><Logo tamano={120} /></motion.div><span className="sr">{di('Cargando', 'Kargatzen')}</span></Centro>;
+  // Igual que la portada que ya trae la página (ver vite.config.ts), para que no se note el relevo.
+  return <div className="centro"><div className="late"><Logo tamano={120} /></div><span className="sr">{di('Cargando', 'Kargatzen')}</span></div>;
 }
 
 function PrimeraVez() {
@@ -175,13 +177,15 @@ function Dentro({ verIntro }: { verIntro: () => void }) {
   const { fase } = datos.sala;
   useEffect(() => { if (fase !== 'ceremonia') setFuera(false); }, [fase]);
   const enVivo = fase === 'ceremonia' && !!ceremonia && !fuera;
+  // Siempre las mismas pantallas: así cada una se repinta solo cuando cambia algo suyo.
+  const pantallas = useMemo(() => ({
+    ranking: <Ranking />, partidos: <Partidos />, atletas: <Atletas />, datos: <Estadisticas />,
+    mas: <Mas verIntro={verIntro} verCeremonia={() => (fase === 'fin' ? setRepeticion(0) : setFuera(false))} />,
+  }), [fase, verIntro]);
 
   return (
     <>
-      <Navegador barra={<Barra />} rutas={ruta} flotante={(ocupado) => <EnAntena ocupado={ocupado || enVivo || repeticion !== null} />} pantallas={{
-        ranking: <Ranking />, partidos: <Partidos />, atletas: <Atletas />, datos: <Estadisticas />,
-        mas: <Mas verIntro={verIntro} verCeremonia={() => (fase === 'fin' ? setRepeticion(0) : setFuera(false))} />,
-      }} />
+      <Navegador barra={<Barra />} rutas={ruta} flotante={(ocupado) => <EnAntena ocupado={ocupado || enVivo || repeticion !== null} />} pantallas={pantallas} />
       <AnimatePresence>
         {enVivo && <Ceremonia key="vivo" c={ceremonia} paso={ceremonia.paso} alSalir={() => setFuera(true)}
           mandos={esAdmin ? { ir: (p) => void intentar(() => irAlPaso(codigo, p)), terminar: () => void intentar(() => terminarCeremonia(codigo)) } : undefined} />}
@@ -194,7 +198,10 @@ function Dentro({ verIntro }: { verIntro: () => void }) {
 
 function EnAntena({ ocupado }: { ocupado: boolean }) {
   useRetransmision();
-  return <PopLogro espera={ocupado} />;
+  // Los logros nuevos esperan a que la app esté abierta del todo.
+  const [listo, setListo] = useState(false);
+  useEffect(() => { const t = setTimeout(() => startTransition(() => setListo(true)), 900); return () => clearTimeout(t); }, []);
+  return listo && <PopLogro espera={ocupado} />;
 }
 
 const TABS: { id: Pestana; texto: string; Ico: typeof IcoPodio }[] = [
@@ -208,18 +215,18 @@ const TABS: { id: Pestana; texto: string; Ico: typeof IcoPodio }[] = [
 function Barra() {
   const nav = useNav();
   const tareas = useTareasVotacion();
-  const ref = useRef<HTMLElement>(null);
+  const pestana = usePestana();
   return (
-    <nav ref={ref} className="pestanas" role="tablist" aria-label={di('Secciones', 'Atalak')}>
+    <nav className="pestanas" role="tablist" aria-label={di('Secciones', 'Atalak')} style={{ '--k': PESTANAS.indexOf(pestana) } as CSSProperties}>
+      <i className="pestana-luz" />
       {TABS.map(({ id, texto, Ico }) => {
-        const activa = nav.pestana === id;
+        const activa = pestana === id;
         return (
-          <motion.button key={id} type="button" role="tab" aria-selected={activa} className="pestana" whileTap={{ scale: 0.9 }} transition={PULSAR} onClick={() => nav.irA(id)}>
-            {activa && <motion.i className="pestana-luz" layoutId="pestana" transition={{ type: 'spring', bounce: 0.22, duration: 0.45 }} />}
-            <motion.span style={{ display: 'grid' }} animate={{ y: activa ? [0, -4, 0] : 0 }} transition={{ duration: 0.32 }}><Ico lleno={activa} /></motion.span>
+          <Pulsable key={id} role="tab" aria-selected={activa} className="pestana" hundir={0.9} onClick={() => nav.irA(id)}>
+            <span className="pestana-ico"><Ico lleno={activa} /></span>
             <span>{texto}</span>
             {id === 'mas' && tareas > 0 && <span className="globo">{tareas}</span>}
-          </motion.button>
+          </Pulsable>
         );
       })}
     </nav>

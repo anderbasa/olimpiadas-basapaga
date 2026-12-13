@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useAlmacen } from '../datos/almacen';
-import { plazo, useAhora } from '../datos/reloj';
+import { plazo, useAhora, useReloj } from '../datos/reloj';
 import { useYo } from '../datos/sesion';
 import { comentar } from '../nucleo/comentarista';
 import type { FilaGeneral } from '../nucleo/general';
@@ -66,7 +66,7 @@ export function Ranking() {
       {ultimo && (
         <>
           <Seccion titulo={di('Última hora', 'Azken ordukoa')}><button type="button" onClick={() => nav.irA('partidos')}>{di('Ver todo', 'Ikusi dena')}</button></Seccion>
-          <Tarjeta i={3} className="rellena">
+          <Tarjeta i={3} alto={110} className="rellena">
             <div className="fila" style={{ alignItems: 'flex-start' }}>
               <Emoji>{s.prueba(ultimo.prueba)?.prueba.emoji}</Emoji>
               <p className="cronica"><b>{comentar(ultimo, s.prueba(ultimo.prueba), s.datos.atletas).titular}</b> {comentar(ultimo, s.prueba(ultimo.prueba), s.datos.atletas).texto}</p>
@@ -162,10 +162,8 @@ export function Desglose({ directo }: { directo: boolean }) {
 function Cuenta() {
   const { datos, situacion } = useAlmacen();
   const nav = useNav();
-  const t = useAhora();
-  const p = plazo(t);
+  const p = { terminado: useReloj((t) => plazo(t).terminado), avisar: useReloj((t) => plazo(t).avisar) };
   const faltan = situacion.abiertas.reduce((s, x) => s + x.total - x.jugados, 0);
-  const cifras: [number, string, string][] = [[p.dias, di('día', 'egun'), di('días', 'egun')], [p.horas, di('hora', 'ordu'), di('horas', 'ordu')], [p.minutos, 'min', 'min'], [p.segundos, 'seg', 'seg']];
   const cerrado = p.terminado || datos.sala.cierre;
   return (
     <Tarjeta className={`cuenta ${p.avisar && faltan ? 'aviso-plazo' : ''}`}>
@@ -175,7 +173,7 @@ function Cuenta() {
           <p style={{ fontSize: '1.25rem', fontWeight: 750, letterSpacing: '-0.02em', marginTop: 4, position: 'relative' }}>{datos.sala.cierre ? di('Las olimpiadas están cerradas.', 'Olinpiadak itxita daude.') : di('Se acabó el plazo. La organización tiene la palabra.', 'Epea amaitu da. Antolakuntzak du hitza.')}</p></>
       ) : (
         <><div className="cuenta-tit">{di('Faltan para Reyes', 'Errege egunera arte')}</div>
-          <div className="cuenta-cifras" role="timer">{cifras.map(([n, uno, varios]) => <div key={varios}><b>{n}</b><span>{n === 1 ? uno : varios}</span></div>)}</div></>
+          <Cifras /></>
       )}
       {p.avisar && faltan > 0 && !datos.sala.cierre && (
         <div style={{ position: 'relative', marginTop: 14, borderTop: '0.5px solid rgba(120,80,0,.25)', paddingTop: 12 }}>
@@ -186,6 +184,12 @@ function Cuenta() {
       )}
     </Tarjeta>
   );
+}
+
+function Cifras() {
+  const p = plazo(useAhora());
+  const cifras: [number, string, string][] = [[p.dias, di('día', 'egun'), di('días', 'egun')], [p.horas, di('hora', 'ordu'), di('horas', 'ordu')], [p.minutos, 'min', 'min'], [p.segundos, 'seg', 'seg']];
+  return <div className="cuenta-cifras" role="timer">{cifras.map(([n, uno, varios]) => <div key={varios}><b>{n}</b><span>{n === 1 ? uno : varios}</span></div>)}</div>;
 }
 
 function Campeon() {
@@ -211,7 +215,7 @@ function MisPartidos() {
   return (
     <>
       <Seccion titulo={di('Te falta por jugar', 'Jokatzeko dituzunak')}><button type="button" onClick={() => nav.irA('partidos')}>{di('Calendario', 'Egutegia')}</button></Seccion>
-      <Tarjeta i={2} className="lista">
+      <Tarjeta i={2} alto={57 * Math.min(5, Math.max(1, mios.length))} className="lista">
         {mios.slice(0, 4).map((x) => (
           <Pulsable key={x.clave} hundir={0.98} className="opcion" onClick={() => apuntar(x.pc, x.duelo ?? undefined)}>
             <Emoji>{x.pc.prueba.emoji}</Emoji>

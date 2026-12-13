@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { CONFIG } from '../config';
 import { ProveedorAlmacen, useAlmacen, useCarga, type Suceso } from '../datos/almacen';
-import { configurado } from '../datos/firebase';
+import { configurado } from '../datos/entorno';
 import { plazo, useAhora } from '../datos/reloj';
 import { fijarEnlace, useCodigo } from '../datos/sesion';
 import { comentar } from '../nucleo/comentarista';

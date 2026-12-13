@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Activity, createContext, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform } from 'motion/react';
 import type { AtletaId } from '../nucleo/tipos';
 import { Hoja } from './Hoja';
@@ -19,7 +19,6 @@ interface ContenidoHoja { clave: number; titulo: string; nodo: ReactNode }
 interface Pregunta { titulo: string; texto: string; aceptar: string; peligro?: boolean; resolver: (v: boolean) => void }
 
 interface Navegacion {
-  pestana: Pestana;
   irA: (p: Pestana) => void;
   abrir: (r: Ruta) => void;
   verAtleta: (id: AtletaId, desde: Element) => void;
@@ -30,6 +29,9 @@ interface Navegacion {
 }
 const Contexto = createContext<Navegacion>(null!);
 export const useNav = () => useContext(Contexto);
+/** Aparte de useNav, para que cambiar de pestaña no repinte todas las pantallas. */
+const ContextoPestana = createContext<Pestana>('ranking');
+export const usePestana = () => useContext(ContextoPestana);
 
 /** En iPhone, deslizar desde el borde ya trae la animación del sistema: no la repetimos. */
 const esIphone = 'standalone' in navigator;
@@ -42,7 +44,9 @@ export function Navegador({ pantallas, rutas, barra, flotante }: {
   flotante?: (ocupado: boolean) => ReactNode;
 }) {
   const [pestana, setPestana] = useState<Pestana>('ranking');
-  const [sentido, setSentido] = useState(1);
+  const [sentido, setSentido] = useState(0);
+  // Las pestañas no se desmontan: se esconden, y volver a ellas es inmediato.
+  const [montadas, setMontadas] = useState<Pestana[]>(['ranking']);
   const [pila, setPila] = useState<Entrada[]>([]);
   const [hojas, setHojas] = useState<ContenidoHoja[]>([]);
   const [pregunta, setPregunta] = useState<Pregunta | null>(null);
@@ -51,8 +55,16 @@ export function Navegador({ pantallas, rutas, barra, flotante }: {
   const base = useRef<HTMLDivElement>(null);
   const clave = useRef(0);
   const propio = useRef(false);
-  const vivo = useRef({ pila, hojas });
-  vivo.current = { pila, hojas };
+  const vivo = useRef({ pila, hojas, pestana });
+  vivo.current = { pila, hojas, pestana };
+
+  // Con la primera ya en pantalla, se preparan las demás en los ratos muertos.
+  const conPestanas = !!barra;
+  useEffect(() => {
+    if (!conPestanas) return;
+    const t = setTimeout(() => startTransition(() => setMontadas(PESTANAS)), 700);
+    return () => clearTimeout(t);
+  }, [conPestanas]);
 
   const capaVisible = () => raiz.current?.querySelector<HTMLElement>('[data-capa="activa"]') ?? null;
 
@@ -82,18 +94,19 @@ export function Navegador({ pantallas, rutas, barra, flotante }: {
   const atras = useCallback(() => { propio.current = true; history.back(); }, []);
 
   const nav = useMemo<Navegacion>(() => ({
-    pestana,
     irA: (p) => {
-      const { pila: actual } = vivo.current;
+      const { pila: actual, pestana: desde } = vivo.current;
       if (actual.length) {
         // Vacía la pila sin ir pantalla a pantalla.
         setPila([]);
         history.go(-actual.length);
         vivo.current = { ...vivo.current, pila: [] };
-      } else if (p === pestana) {
+      } else if (p === desde) {
         capaVisible()?.querySelector('.desliza')?.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      setSentido(PESTANAS.indexOf(p) >= PESTANAS.indexOf(pestana) ? 1 : -1);
+      if (p === desde) return;
+      setSentido(PESTANAS.indexOf(p) > PESTANAS.indexOf(desde) ? 1 : -1);
+      setMontadas((m) => (m.includes(p) ? m : [...m, p]));
       setPestana(p);
     },
     abrir: (ruta) => { setSeco(false); avanzar(); setPila((x) => [...x, { clave: ++clave.current, ruta, vuela: false }]); },
@@ -107,7 +120,7 @@ export function Navegador({ pantallas, rutas, barra, flotante }: {
     abrirHoja: (titulo, nodo) => { avanzar(); setHojas((h) => [...h, { clave: ++clave.current, titulo, nodo }]); },
     cerrarHoja: () => { if (vivo.current.hojas.length) atras(); },
     confirmar: (p) => new Promise((resolver) => setPregunta({ ...p, resolver })),
-  }), [pestana, atras]);
+  }), [atras]);
 
   const responder = (v: boolean) => { pregunta?.resolver(v); setPregunta(null); };
   const cima = pila.length - 1;
@@ -116,15 +129,15 @@ export function Navegador({ pantallas, rutas, barra, flotante }: {
   return (
     <Contexto.Provider value={nav}>
       <div ref={raiz} style={{ position: 'absolute', inset: 0 }}>
-        <motion.div ref={base} className="capa" inert={cima >= 0} data-capa={cima < 0 ? 'activa' : undefined} initial={false}
+        <motion.div ref={base} className="capa" inert={cima >= 0} initial={false}
           animate={{ x: tapada ? '-26%' : '0%' }} transition={seco ? { duration: 0 } : MUELLE}>
-          <AnimatePresence initial={false} custom={sentido}>
-            <motion.div key={pestana} className="capa" custom={sentido}
-              variants={{ entra: (s: number) => ({ x: `${s * 34}%`, opacity: 0 }), esta: { x: '0%', opacity: 1 }, sale: (s: number) => ({ x: `${s * -20}%`, opacity: 0 }) }}
-              initial="entra" animate="esta" exit="sale" transition={{ ...MUELLE, opacity: { duration: 0.2 } }}>
-              <NombrePestana.Provider value={pestana}>{pantallas[pestana]}</NombrePestana.Provider>
-            </motion.div>
-          </AnimatePresence>
+          {PESTANAS.filter((p) => montadas.includes(p)).map((p) => (
+            <Activity key={p} mode={p === pestana ? 'visible' : 'hidden'}>
+              <div className="capa" data-capa={p === pestana && cima < 0 ? 'activa' : undefined} data-sentido={sentido || undefined}>
+                <NombrePestana.Provider value={p}>{pantallas[p]}</NombrePestana.Provider>
+              </div>
+            </Activity>
+          ))}
         </motion.div>
 
         <AnimatePresence custom={seco}>
@@ -142,7 +155,7 @@ export function Navegador({ pantallas, rutas, barra, flotante }: {
         </AnimatePresence>
       </div>
 
-      {barra}
+      <ContextoPestana.Provider value={pestana}>{barra}</ContextoPestana.Provider>
 
       <AnimatePresence>
         {hojas.map((h) => <Hoja key={h.clave} titulo={h.titulo} alCerrar={nav.cerrarHoja}>{h.nodo}</Hoja>)}
@@ -177,6 +190,8 @@ function CapaRuta({ id, children }: { id: AtletaId | null; children: ReactNode }
 /** Recuerda por dónde ibas en cada pestaña. */
 const NombrePestana = createContext<Pestana | null>(null);
 const desplazamientos = new Map<Pestana, number>();
+/** Al abrir la app el contenido sale puesto: las entradas animadas son para las pantallas que abres tú. */
+let arrancada = false;
 
 /** Pantalla con título grande que se encoge en la barra de cristal al hacer scroll. */
 export function Pantalla({ titulo, subtitulo, atras, derecha, oculto, children }: {
@@ -194,13 +209,27 @@ export function Pantalla({ titulo, subtitulo, atras, derecha, oculto, children }
 
   useLayoutEffect(() => {
     const el = ref.current!;
-    if (pestana) el.scrollTop = desplazamientos.get(pestana) ?? 0;
-    y.set(el.scrollTop);
+    // Leer el.scrollTop aquí obligaría a maquetar la pantalla entera antes de tiempo.
+    const donde = (pestana && desplazamientos.get(pestana)) || 0;
+    if (donde) el.scrollTop = donde;
+    y.set(donde);
     const s = () => y.set(el.scrollTop);
     el.addEventListener('scroll', s, { passive: true });
     return () => el.removeEventListener('scroll', s);
   }, [y, pestana]);
   useMotionValueEvent(y, 'change', (v) => { if (pestana) desplazamientos.set(pestana, v); });
+
+  // Las tarjetas entran animadas solo la primera vez que se ve la pantalla.
+  const estrenada = useRef(false);
+  useLayoutEffect(() => {
+    if (estrenada.current) return;
+    estrenada.current = true;
+    if (!arrancada) { arrancada = true; return; }
+    const el = ref.current!;
+    el.dataset.estreno = '';
+    const t = setTimeout(() => { delete el.dataset.estreno; }, 1100);
+    return () => { clearTimeout(t); delete el.dataset.estreno; };
+  }, []);
 
   return (
     <>

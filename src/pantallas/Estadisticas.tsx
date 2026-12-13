@@ -1,11 +1,10 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { motion } from 'motion/react';
 import { useAlmacen } from '../datos/almacen';
 import { aFavorYEnContra, cara, pruebaFavorita, victoriasPorPrueba } from '../nucleo/estadisticas';
 import { evolucion } from '../nucleo/general';
 import { IDS, type AtletaId, type Marcador } from '../nucleo/tipos';
 import { puntos, UNIDAD } from '../nucleo/texto';
-import { Avatar, Boton, MUELLE, Seccion, Segmentos, Tarjeta, Vacio } from '../ui/basicos';
+import { Avatar, Boton, Seccion, Segmentos, Tarjeta, Vacio } from '../ui/basicos';
 import { Pantalla, useNav } from '../ui/navegacion';
 import { parejas } from '../nucleo/clasificacion';
 import { di } from '../nucleo/idioma';
@@ -25,7 +24,7 @@ export function Estadisticas() {
           <Seccion titulo={di('A favor y en contra', 'Alde eta kontra')} />
           <Balance />
           <Seccion titulo={di('Prueba favorita', 'Proba kuttuna')} />
-          <Tarjeta className="lista">
+          <Tarjeta alto={240} className="lista">
             {IDS.map((a) => { const f = pruebaFavorita(s.pruebas, a); return (
               <div key={a} className="fila"><Avatar id={a} t={36} /><span className="crece corta" style={{ fontWeight: 600 }}>{s.atleta(a).nombre}</span><span>{f ? `${f.prueba.emoji} ${f.prueba.nombre}` : <span className="suave">{di('Por descubrir', 'Ikusteko dago')}</span>}</span></div>
             ); })}
@@ -86,8 +85,7 @@ function Evolucion() {
           const v = serie(a);
           return (
             <g key={a} className={`c-${s.atleta(a).color}`}>
-              <motion.path d={v.map((n, i) => `${i ? 'L' : 'M'}${x(i)} ${y(n)}`).join(' ')} fill="none" stroke="var(--aro)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9, ease: [0.3, 0, 0.1, 1] }} />
+              <path className="traza" pathLength={1} d={v.map((n, i) => `${i ? 'L' : 'M'}${x(i)} ${y(n)}`).join(' ')} fill="none" stroke="var(--aro)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
               {v.map((n, i) => i > 0 && <circle key={i} cx={x(i)} cy={y(n)} r={sel === i ? 5.5 : 4} fill="var(--aro)" stroke="#fff" strokeWidth="2" />)}
             </g>
           );
@@ -128,7 +126,7 @@ function TablaEvolucion() {
 function CaraACara() {
   const s = useAlmacen();
   return (
-    <Tarjeta className="lista">
+    <Tarjeta alto={560} className="lista">
       {parejas([...IDS]).map(([a, b]) => {
         const c = cara(s.datos, a, b);
         const total = c.a + c.b + c.tablas;
@@ -142,7 +140,7 @@ function CaraACara() {
             {total > 0 ? (
               <div style={{ display: 'flex', gap: 2, marginTop: 9 }} aria-hidden>
                 {([[c.a, s.atleta(a).color], [c.tablas, ''], [c.b, s.atleta(b).color]] as const).map(([n, color], i) => n > 0 && (
-                  <motion.i key={i} className={color ? `c-${color}` : ''} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={MUELLE}
+                  <i key={i} className={`crece-x ${color ? `c-${color}` : ''}`}
                     style={{ flex: n, height: 6, borderRadius: 3, background: color ? 'var(--aro)' : 'rgba(118,124,142,.35)', transformOrigin: i === 2 ? '100% 50%' : '0 50%' }} />
                 ))}
               </div>
@@ -158,7 +156,7 @@ function CaraACara() {
 function Victorias() {
   const s = useAlmacen();
   return (
-    <Tarjeta style={{ padding: '8px 14px 4px' }}>
+    <Tarjeta alto={60 + 41 * s.pruebas.length} style={{ padding: '8px 14px 4px' }}>
       <table className="tabla">
         <thead><tr><th>{di('Prueba', 'Proba')}</th>{IDS.map((a) => <th key={a}><Avatar id={a} t={30} /><span className="sr">{s.atleta(a).nombre}</span></th>)}</tr></thead>
         <tbody>
@@ -184,10 +182,10 @@ function Balance() {
   const filas = IDS.map((a) => ({ a, ...(aFavorYEnContra(s.datos, s.pruebas, a).get(m) ?? { favor: 0, contra: 0 }) })).sort((p, q) => q.favor - q.contra - (p.favor - p.contra));
   const tope = Math.max(1, ...filas.flatMap((f) => [f.favor, f.contra]));
   const barra = (n: number, suave: boolean) => (
-    <div className="pista"><motion.div className="relleno" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={MUELLE} style={{ width: `${(n / tope) * 82}%`, opacity: suave ? 0.32 : 1 }} /><span className="num mini">{puntos(n)}</span></div>
+    <div className="pista"><div className="relleno crece-x" style={{ width: `${(n / tope) * 82}%`, opacity: suave ? 0.32 : 1 }} /><span className="num mini">{puntos(n)}</span></div>
   );
   return (
-    <Tarjeta className="rellena pila" style={{ gap: 14 }}>
+    <Tarjeta alto={330} className="rellena pila" style={{ gap: 14 }}>
       {usados.length > 1 && <Segmentos etiqueta={di('Qué se cuenta', 'Zer zenbatzen da')} valor={m} alCambiar={setM} opciones={usados.map((u) => ({ id: u, texto: UNIDAD[u].nombre }))} />}
       <p className="mini suave">{UNIDAD[m].nombre}: {di('la barra viva son a favor; la clara, en contra.', 'barra bizia, alde; argia, kontra.')}</p>
       {filas.map((f) => (

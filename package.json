@@ -12,6 +12,7 @@
     "test": "vitest run --dir pruebas/unidad",
     "test:reglas": "firebase emulators:exec --project demo-basapaga --only firestore \"vitest run --dir pruebas/reglas\"",
     "test:completo": "node pruebas/completo/lanzar.mjs",
+    "test:velocidad": "node pruebas/velocidad/medir.mjs",
     "iconos": "node herramientas/iconos.mjs",
     "reglas": "node herramientas/reglas.mjs"
   },

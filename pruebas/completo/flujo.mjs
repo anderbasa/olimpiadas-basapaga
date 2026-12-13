@@ -197,7 +197,7 @@ try {
 
   // Los dos a la vez, partidos distintos.
   await Promise.all([apuntar(leo, 'FIFA', 'Leo', 'Hugo', 2, 1), apuntar(vera, 'FIFA', 'Vera', 'Alma', 1, 1)]);
-  await Promise.all([leo, vera].map((p) => p.waitForFunction(() => [...document.querySelectorAll('section.carta')].find((s) => s.textContent.includes('FIFA'))?.querySelectorAll('.marcador').length === 3)));
+  await Promise.all([leo, vera].map((p) => p.waitForFunction(() => [...document.querySelectorAll('[data-capa=activa] section.carta')].find((s) => s.textContent.includes('FIFA'))?.querySelectorAll('.marcador').length === 3)));
   comprobar('dos resultados simultáneos llegan a los dos', true);
 
   // Los dos apuntan el mismo partido a la vez: solo puede entrar uno.
@@ -298,7 +298,7 @@ try {
 
   paso(9, 'Resto de pantallas');
   await logros(vera);
-  await vera.evaluate(() => document.querySelector('.desliza').scrollTo(0, 0));
+  await vera.evaluate(() => document.querySelector('[data-capa=activa] .desliza').scrollTo(0, 0));
   await vera.locator('.puesto-fila').filter({ hasText: 'Alma' }).click();
   await vera.waitForTimeout(130);
   await foto(vera, '29-foto-volando');

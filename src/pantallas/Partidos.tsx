@@ -70,7 +70,7 @@ function TarjetaPrueba({ pc, i }: { pc: PruebaCalculada; i: number }) {
   const nav = useNav();
   const { prueba: p } = pc;
   return (
-    <Tarjeta i={i}>
+    <Tarjeta i={i} alto={i < 2 ? undefined : pc.prueba.tipo === 'liguilla' ? 80 + 56 * pc.enfrentamientos.length : 150}>
       <Pulsable hundir={0.985} className="cabecera-prueba" onClick={() => nav.abrir({ tipo: 'prueba', id: p.id })}>
         <Emoji>{p.emoji}</Emoji>
         <span className="crece">
@@ -182,7 +182,7 @@ function Historial() {
           <div className="seccion" style={{ marginTop: k ? 26 : 4 }}><h2>{dia}</h2></div>
           <div className="pila">
             {lista.map(({ r, e, pc, clave, t }, i) => (
-              <Tarjeta key={clave} i={i} className="rellena" style={{ padding: '14px 16px' }} onClick={() => (r && editable(pc) ? apuntar(pc, r.clase === 'duelo' ? r.jugadores : undefined, r) : nav.abrir({ tipo: 'prueba', id: pc.prueba.id }))}>
+              <Tarjeta key={clave} i={i} alto={k || i > 4 ? 150 : undefined} className="rellena" style={{ padding: '14px 16px' }} onClick={() => (r && editable(pc) ? apuntar(pc, r.clase === 'duelo' ? r.jugadores : undefined, r) : nav.abrir({ tipo: 'prueba', id: pc.prueba.id }))}>
                 <div className="fila mini suave" style={{ marginBottom: 10, gap: 7 }}>
                   <span style={{ fontSize: '1rem' }}>{pc.prueba.emoji}</span><b style={{ color: 'var(--tinta)' }}>{pc.prueba.nombre}</b>
                   {pc.prueba.desempate && <span className="etiqueta rojo">{di('Desempate', 'Desenpatea')}</span>}

@@ -30,6 +30,18 @@ async function vigilar(pagina, quien) {
   pagina.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text())) errores.push(`${quien}: ${m.text().slice(0, 300)}`); });
 }
 
+/**
+ * Las pestañas por las que ya has pasado siguen montadas, pero escondidas. Las pruebas tienen que
+ * buscar solo en lo que ve una persona: `getByRole` ya lo hace y esto se lo enseña al resto.
+ */
+function soloLoVisible(pagina) {
+  for (const f of ['locator', 'getByText', 'getByLabel']) {
+    const buscar = pagina[f].bind(pagina);
+    pagina[f] = (...a) => buscar(...a).filter({ visible: true });
+  }
+  return pagina;
+}
+
 /** Un móvil nuevo. `previo` son valores de localStorage (sin el prefijo basapaga:). */
 export async function movil(navegador, quien, previo = {}, extra = {}) {
   const contexto = await navegador.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined, locale: 'es-ES', timezoneId: 'Europe/Madrid', ...extra });
@@ -40,7 +52,7 @@ export async function movil(navegador, quien, previo = {}, extra = {}) {
   }, { idioma: IDIOMA, ...previo });
   const pagina = await contexto.newPage();
   await vigilar(pagina, quien);
-  return pagina;
+  return soloLoVisible(pagina);
 }
 export async function tele(navegador, previo = {}) {
   const contexto = await navegador.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' });

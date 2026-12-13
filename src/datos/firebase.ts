@@ -1,9 +1,9 @@
 import { initializeApp } from 'firebase/app';
 import { connectFirestoreEmulator, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
 import { firebaseConfig } from '../firebase.config';
+import { configurado, SIMULADOR } from './entorno';
 
-export const SIMULADOR = import.meta.env.MODE === 'simulador';
-export const configurado = SIMULADOR || !!firebaseConfig.projectId;
+// Ojo: este archivo arrastra Firestore entero. Las pantallas no lo importan; se carga aparte, por detrás.
 
 export const app = initializeApp(
   SIMULADOR
@@ -14,6 +14,6 @@ export const app = initializeApp(
 /** Guarda una copia en el dispositivo: abre al instante y aguanta la mala cobertura. */
 export const db = initializeFirestore(
   app,
-  SIMULADOR ? {} : { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) },
+  SIMULADOR && !import.meta.env.VITE_PERSISTE ? {} : { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) },
 );
 if (SIMULADOR) connectFirestoreEmulator(db, '127.0.0.1', 8180);

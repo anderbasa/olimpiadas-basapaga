@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion } from 'motion/react';
 import { di } from '../nucleo/idioma';
 
@@ -39,32 +40,36 @@ const estrella = Array.from({ length: 10 }, (_, i) => {
   return `${(60 + l * Math.cos(a)).toFixed(2)},${(60 + l * Math.sin(a)).toFixed(2)}`;
 }).join(' ');
 
-export function Logo({ tamano = 96, dibujar = false, fondo = '#fff', negro, className }: {
+export const Logo = memo(function Logo({ tamano = 96, dibujar = false, fondo = '#fff', negro, className }: {
   tamano?: number | string; dibujar?: boolean; fondo?: string; negro?: string; className?: string;
 }) {
   const color = (i: number) => (i === 2 && negro ? negro : COLORES[i]);
+  const Trazo = dibujar ? motion.path : 'path';
+  const Grupo = dibujar ? motion.g : 'g';
+  const Estrella = dibujar ? motion.polygon : 'polygon';
+  const anima = (x: object) => (dibujar ? x : {});
   return (
     <svg viewBox="0 0 120 120" width={tamano} height={tamano} className={className} role="img" aria-label={di('Emblema de las Olimpiadas Basapaga', 'Basapaga Olinpiaden ikurra')} fill="none">
       {centros.map((_, i) => {
         const d = `${arco(i, -Math.PI / 2, Math.PI / 2)} ${arco(i, Math.PI / 2, Math.PI * 1.5).replace(/^M \S+ \S+ /, '')}`;
         return (
           <g key={i}>
-            <motion.path d={d} stroke={fondo} strokeWidth={8.4} initial={dibujar ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={{ duration: 0.9, delay: 0.15 + i * 0.28, ease: [0.65, 0, 0.35, 1] }} />
-            <motion.path d={d} stroke={color(i)} strokeWidth={5.2} initial={dibujar ? { pathLength: 0, opacity: 0 } : false} animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 0.9, delay: 0.15 + i * 0.28, ease: [0.65, 0, 0.35, 1], opacity: { duration: 0.01, delay: 0.15 + i * 0.28 } }} />
+            <Trazo d={d} stroke={fondo} strokeWidth={8.4} {...anima({ initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.9, delay: 0.15 + i * 0.28, ease: [0.65, 0, 0.35, 1] } })} />
+            <Trazo d={d} stroke={color(i)} strokeWidth={5.2} {...anima({ initial: { pathLength: 0, opacity: 0 }, animate: { pathLength: 1, opacity: 1 },
+              transition: { duration: 0.9, delay: 0.15 + i * 0.28, ease: [0.65, 0, 0.35, 1], opacity: { duration: 0.01, delay: 0.15 + i * 0.28 } } })} />
           </g>
         );
       })}
-      <motion.g initial={dibujar ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.2, delay: 2.1 }}>
+      <Grupo {...anima({ initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.2, delay: 2.1 } })}>
         {puentes.map(({ i, a, antes }) => (
           <g key={`${i}-${a}`}>
             <path d={arco(i, a - antes, a + 0.57)} stroke={fondo} strokeWidth={8.4} />
             <path d={arco(i, a - antes - 0.03, a + 0.6)} stroke={color(i)} strokeWidth={5.2} />
           </g>
         ))}
-      </motion.g>
-      <motion.polygon points={estrella} fill="var(--amarillo)" style={{ transformOrigin: '60px 60px' }}
-        initial={dibujar ? { scale: 0, rotate: -120 } : false} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', bounce: 0.5, duration: 0.9, delay: dibujar ? 2.1 : 0 }} />
+      </Grupo>
+      <Estrella points={estrella} fill="var(--amarillo)" style={{ transformOrigin: '60px 60px' }}
+        {...anima({ initial: { scale: 0, rotate: -120 }, animate: { scale: 1, rotate: 0 }, transition: { type: 'spring', bounce: 0.5, duration: 0.9, delay: 2.1 } })} />
     </svg>
   );
-}
+});

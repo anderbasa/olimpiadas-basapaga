@@ -4,3 +4,4 @@ dist
 .firebase
 reglas-para-pegar.txt
 capturas
+dist-*/

@@ -140,7 +140,7 @@ export function Perfil({ id }: { id: AtletaId }) {
       )}
 
       <Seccion titulo={di('Rachas', 'Boladak')} />
-      <Tarjeta i={2} className="rellena pila">
+      <Tarjeta i={2} alto={150} className="rellena pila">
         {r.ultimos.length ? (
           <>
             <div className="fila"><span className="forma">{r.ultimos.map((x, i) => <i key={i} className={x} aria-label={x === 'V' ? di('Victoria', 'Garaipena') : x === 'E' ? di('Empate', 'Berdinketa') : di('Derrota', 'Porrota')}>{di(x, { V: 'I', E: 'B', D: 'G' }[x])}</i>)}</span>
@@ -158,19 +158,19 @@ export function Perfil({ id }: { id: AtletaId }) {
       {suyos.length ? (
         <div className="logros">
           {suyos.map((x, i) => { const l = LOGROS.find((y) => y.id === x.logro)!; return (
-            <Tarjeta key={l.id} i={i}><Pulsable className="logro" hundir={0.94} onClick={() => nav.abrirHoja(l.nombre, <DetalleLogro l={l} />)}><Insignia l={l} si />{l.nombre}</Pulsable></Tarjeta>
+            <Tarjeta key={l.id} i={i} alto={136}><Pulsable className="logro" hundir={0.94} onClick={() => nav.abrirHoja(l.nombre, <DetalleLogro l={l} />)}><Insignia l={l} si />{l.nombre}</Pulsable></Tarjeta>
           ); })}
         </div>
       ) : <Tarjeta><Vacio emoji="🗄️" titulo={di('Vitrina impoluta', 'Bitrina garbi-garbia')}>{di('Limpia, brillante y vacía.', 'Garbia, distiratsua eta hutsa.')}</Vacio></Tarjeta>}
 
       <Seccion titulo={di('Números', 'Zenbakiak')} />
-      <Tarjeta i={3} className="lista">
+      <Tarjeta i={3} alto={170} className="lista">
         <div className="fila"><span className="crece suave">{di('Prueba favorita', 'Proba kuttuna')}</span><b>{favorita ? `${favorita.prueba.emoji} ${favorita.prueba.nombre}` : di('Por descubrir', 'Ikusteko dago')}</b></div>
         {[...balance].map(([m, b]) => <div key={m} className="fila"><span className="crece suave">{di(`${UNIDAD[m].nombre} a favor y en contra`, `${UNIDAD[m].nombre}, alde eta kontra`)}</span><b className="num">{puntos(b.favor)} / {puntos(b.contra)}</b></div>)}
       </Tarjeta>
 
       <Seccion titulo={di('Pruebas', 'Probak')} />
-      <Tarjeta i={4} className="lista">
+      <Tarjeta i={4} alto={57 * jugadas.length} className="lista">
         {jugadas.map((pc) => {
           const suya = pc.clasificacion.find((x) => x.atleta === id);
           const exento = pc.prueba.exentos.includes(id);
