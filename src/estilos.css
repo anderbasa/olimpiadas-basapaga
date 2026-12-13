@@ -72,7 +72,7 @@ p { text-wrap: pretty; }
 .mini { font-size: 0.8125rem; line-height: 1.35; letter-spacing: 0.002em; }
 .fila { display: flex; align-items: center; gap: 12px; }
 .crece { flex: 1; min-width: 0; }
-.corta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.corta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .pila { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 
 /* ───────────── Armazón ───────────── */
@@ -152,6 +152,9 @@ p { text-wrap: pretty; }
 .boton.peligro { background: rgba(200, 20, 44, 0.1); color: #a90f24; }
 .boton.oro { background: linear-gradient(180deg, #ffd45c, #f2a100); color: #3c2700; }
 .boton.chico { min-height: 36px; padding: 0 14px; font-size: 0.9063rem; border-radius: 18px; }
+.par-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.par-botones .boton { padding-inline: 8px; }
+.par-botones svg, .boton.peligro svg { width: 19px; height: 19px; flex: none; }
 .boton:disabled { opacity: 0.4; }
 
 .redondo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--hundido); color: var(--tinta2); flex: none; position: relative; }
@@ -238,6 +241,9 @@ p { text-wrap: pretty; }
 .con-x2 .x2 { position: absolute; left: 50%; bottom: -9px; translate: -50% 0; box-shadow: 0 0 0 2px #fff; }
 .partido .pierde { color: var(--tinta3); font-weight: 500; }
 .partido .marcador { min-width: 68px; text-align: center; font-weight: 800; font-size: 1.1875rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.lapiz { display: inline-grid; flex: none; color: var(--azul); }
+.lapiz svg { width: 14px; height: 14px; }
+.partido .lapiz { margin-left: 5px; }
 .partido .versus { justify-self: center; display: grid; place-items: center; min-height: 34px; min-width: 68px; border-radius: 17px; background: rgba(10, 111, 214, 0.1); color: #0859ad; font-size: 0.8438rem; font-weight: 650; padding: 0 10px; }
 .cabecera-prueba { width: 100%; display: flex; align-items: center; gap: 13px; padding: 15px 16px 13px; }
 .cabecera-prueba h3 { font-size: 1.1875rem; font-weight: 750; letter-spacing: -0.02em; }
@@ -288,6 +294,7 @@ p { text-wrap: pretty; }
 .avisos { position: absolute; z-index: 60; inset: calc(var(--arriba) + 8px) 12px auto; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .aviso { pointer-events: auto; display: flex; align-items: center; gap: 12px; max-width: 100%; padding: 11px 18px 11px 12px; border-radius: 27px; background: rgba(22, 24, 32, 0.9); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); color: #fff; box-shadow: var(--sombra-alta); text-align: left; font-size: 0.9375rem; line-height: 1.32; }
 .aviso b { display: block; font-size: 0.8125rem; letter-spacing: 0.01em; color: #ffd45c; font-weight: 800; }
+.aviso .accion { flex: none; min-height: 36px; margin: -2px -8px -2px 0; padding: 0 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.18); color: #fff; font-weight: 700; }
 .aviso .emoji { --t: 36px; background: rgba(255, 255, 255, 0.14); border-radius: 50%; }
 
 .pop-logro { position: absolute; inset: 0; z-index: 55; display: grid; place-items: center; padding: 28px; background: rgba(12, 16, 28, 0.5); }
@@ -408,4 +415,5 @@ p { text-wrap: pretty; }
   .carta, .puesto-fila { box-shadow: inset 0 0 0 1px rgba(18, 20, 26, 0.5); }
 }
 .llegada { gap: 8px; }
+.fila > .llegada { flex: 1; min-width: 0; }
 .llegada .fila { gap: 10px; font-size: 0.9688rem; }

@@ -6,10 +6,10 @@ import type { Enfrentamiento, PruebaCalculada } from '../nucleo/clasificacion';
 import { comentar } from '../nucleo/comentarista';
 import type { AtletaId, Resultado } from '../nucleo/tipos';
 import { fechaRelativa, g, horaDe, lista, puntos } from '../nucleo/texto';
-import { Avatar, Emoji, Medalla, Progreso, Pulsable, Segmentos, Tarjeta, Vacio, X2 } from '../ui/basicos';
-import { IcoSeguir } from '../ui/iconos';
+import { Avatar, Boton, Emoji, Medalla, Progreso, Pulsable, Segmentos, Tarjeta, Vacio, X2 } from '../ui/basicos';
+import { IcoLapiz, IcoPapelera, IcoSeguir } from '../ui/iconos';
 import { Pantalla, useNav } from '../ui/navegacion';
-import { useApuntar } from './HojaResultado';
+import { useApuntar, useBorrarResultado } from './HojaResultado';
 import { noren, nork } from '../nucleo/euskara';
 import { di } from '../nucleo/idioma';
 
@@ -104,7 +104,7 @@ export function ListaPartidos({ pc }: { pc: PruebaCalculada }) {
   const apuntar = useApuntar();
   const editable = useEditable()(pc);
   if (pc.prueba.tipo === 'conjunta') {
-    if (pc.partida) return <div className="lista" style={{ borderTop: '0.5px solid var(--linea)' }}><Pulsable hundir={0.98} disabled={!editable} style={{ width: '100%' }} onClick={() => apuntar(pc, undefined, pc.partida)}><OrdenLlegada r={pc.partida} pc={pc} /></Pulsable></div>;
+    if (pc.partida) return <div className="lista" style={{ borderTop: '0.5px solid var(--linea)' }}><Pulsable hundir={0.98} className="fila" disabled={!editable} style={{ width: '100%' }} onClick={() => apuntar(pc, undefined, pc.partida)}><OrdenLlegada r={pc.partida} pc={pc} />{editable && <Lapiz />}</Pulsable></div>;
     if (pc.estado === 'anulada') return <p className="mini suave" style={{ padding: '0 16px 16px' }}>{di('Se quedó sin jugar, así que no cuenta para nadie.', 'Jokatu gabe geratu zen; beraz, ez da inorentzat zenbatzen.')}</p>;
     return (
       <div className="lista" style={{ borderTop: '0.5px solid var(--linea)' }}>
@@ -122,6 +122,9 @@ export function ListaPartidos({ pc }: { pc: PruebaCalculada }) {
   );
 }
 
+/** Señal de que eso se puede tocar para cambiarlo. */
+const Lapiz = () => <span className="lapiz" role="img" aria-label={di('Modificar', 'Aldatu')}><IcoLapiz /></span>;
+
 function FilaPartido({ e, pc, editable }: { e: Enfrentamiento; pc: PruebaCalculada; editable: boolean }) {
   const { atleta } = useAlmacen();
   const apuntar = useApuntar();
@@ -134,7 +137,7 @@ function FilaPartido({ e, pc, editable }: { e: Enfrentamiento; pc: PruebaCalcula
   return (
     <Pulsable hundir={0.98} className="partido" disabled={!editable} onClick={() => apuntar(pc, e.jugadores, r)}>
       {lado(e.jugadores[0])}
-      {r ? <span className="marcador">{r.marcador ? `${r.marcador[0]}-${r.marcador[1]}` : r.ganador === 'tablas' ? '½-½' : r.ganador === e.jugadores[0] ? '1-0' : '0-1'}</span>
+      {r ? <span className="marcador">{r.marcador ? `${r.marcador[0]}-${r.marcador[1]}` : r.ganador === 'tablas' ? '½-½' : r.ganador === e.jugadores[0] ? '1-0' : '0-1'}{editable && <Lapiz />}</span>
         : e.estado === 'no_presentado' ? <span className="marcador mini" style={{ color: 'var(--rojo)', fontSize: '.75rem', fontWeight: 700 }}>{di('No jugado', 'Jokatu gabe')}</span>
           : <span className="versus">{di('Apuntar', 'Apuntatu')}</span>}
       {lado(e.jugadores[1])}
@@ -163,6 +166,7 @@ function Historial() {
   const s = useAlmacen();
   const nav = useNav();
   const apuntar = useApuntar();
+  const borrar = useBorrarResultado();
   const editable = useEditable();
   const entradas: Entrada[] = s.datos.resultados.flatMap((r) => { const pc = s.prueba(r.prueba); return pc ? [{ t: r.creado, clave: r.id, r, pc }] : []; });
   // Los partidos que se quedaron sin jugar también pasan a la historia.
@@ -196,6 +200,12 @@ function Historial() {
                   <>
                     <p className="cronica" style={{ marginTop: 11 }}><b>{comentar(r, pc, s.datos.atletas).titular}</b> {comentar(r, pc, s.datos.atletas).texto}</p>
                     <p className="mini suave" style={{ marginTop: 8 }}>{di(`Apuntado por ${s.atleta(r.autor).nombre}`, `${nork(s.atleta(r.autor).nombre)} apuntatua`)}{r.editadoPor && di(`, corregido por ${s.atleta(r.editadoPor).nombre}`, `, ${nork(s.atleta(r.editadoPor).nombre)} zuzendua`)}</p>
+                    {editable(pc) && ( // «Modificar» hace lo mismo que tocar la tarjeta: el toque le llega a ella
+                      <div className="par-botones">
+                        <Boton chico tono="gris"><IcoLapiz />{di('Modificar', 'Aldatu')}</Boton>
+                        <Boton chico tono="gris" onClick={(ev) => { ev.stopPropagation(); void borrar(r); }}><IcoPapelera />{di('Borrar', 'Ezabatu')}</Boton>
+                      </div>
+                    )}
                   </>
                 )}
               </Tarjeta>

@@ -4,7 +4,7 @@ import { crearSala, inaugurar, irAlPaso, PASOS, terminarCeremonia } from './dato
 import { prepararAdmin, useAdmin } from './datos/admin';
 import { ProveedorAlmacen, useAlmacen, useCarga } from './datos/almacen';
 import { configurado } from './datos/entorno';
-import { fijarEnlace, guardarCodigo, guardarYo, ponerBandera, useBandera, useCodigo, useYo } from './datos/sesion';
+import { codigoDe, fijarEnlace, guardarCodigo, guardarYo, tieneBandera, useCodigo, useYo } from './datos/sesion';
 import { IDS } from './nucleo/tipos';
 import { Atletas, Perfil } from './pantallas/Atletas';
 import { Ceremonia } from './pantallas/Ceremonia';
@@ -28,7 +28,8 @@ import { cambiarIdioma, di, idioma } from './nucleo/idioma';
 
 export function App() {
   const codigo = useCodigo();
-  useEffect(() => { if (codigo) fijarEnlace(codigo); }, [codigo]);
+  const yo = useYo();
+  useEffect(() => { if (codigo) fijarEnlace(codigo, yo); }, [codigo, yo]);
   return (
     <MotionConfig reducedMotion="user">
       <div className="app">
@@ -60,7 +61,7 @@ function Puerta({ motivo }: { motivo?: string }) {
   const { estado } = useAdmin();
   const [texto, setTexto] = useState('');
   const [ocupado, setOcupado] = useState(false);
-  const limpio = texto.trim().split('#').at(-1)!.trim();
+  const limpio = codigoDe(texto);
   useEffect(prepararAdmin, []);
   useEffect(() => { if (estado.tipo === 'si' && estado.sala) guardarCodigo(estado.sala); }, [estado]);
   return (
@@ -75,9 +76,9 @@ function Puerta({ motivo }: { motivo?: string }) {
       ) : (
         <>
           <p>{motivo ?? di('Se entra con invitación. Abre el enlace que te han mandado o pégalo aquí.', 'Gonbidapenarekin sartzen da. Ireki bidali dizuten esteka, edo itsatsi hemen.')}</p>
-          <form className="pila" style={{ width: 'min(340px, 100%)' }} onSubmit={(e) => { e.preventDefault(); if (/^[\w-]{6,80}$/.test(limpio)) guardarCodigo(limpio); }}>
+          <form className="pila" style={{ width: 'min(340px, 100%)' }} onSubmit={(e) => { e.preventDefault(); if (limpio) guardarCodigo(limpio); }}>
             <label className="campo"><span className="sr">{di('Enlace o código', 'Esteka edo kodea')}</span><input value={texto} placeholder={di('Enlace o código', 'Esteka edo kodea')} autoCapitalize="none" autoCorrect="off" onChange={(e) => setTexto(e.target.value)} style={{ textAlign: 'center' }} /></label>
-            <Boton ancho type="submit" disabled={!/^[\w-]{6,80}$/.test(limpio)}>{di('Entrar', 'Sartu')}</Boton>
+            <Boton ancho type="submit" disabled={!limpio}>{di('Entrar', 'Sartu')}</Boton>
           </form>
           {estado.tipo === 'intruso' ? <Intruso uid={estado.uid} />
             : <Boton chico tono="gris" disabled={estado.tipo === 'comprobando'} onClick={entrar}>{estado.tipo === 'comprobando' ? di('Comprobando…', 'Egiaztatzen…') : di('Soy de la organización', 'Antolatzailea naiz')}</Boton>}
@@ -91,10 +92,10 @@ function Puerta({ motivo }: { motivo?: string }) {
 function ConSala() {
   const carga = useCarga();
   const { esAdmin, estado } = useAdmin();
-  const introVista = useBandera('intro');
-  const [repetirIntro, setRepetirIntro] = useState(false);
   const yo = useYo();
-  const verIntro = useCallback(() => setRepetirIntro(true), []);
+  // La intro sale sola una única vez por móvil, y nunca si ya sabemos quién eres.
+  const [conIntro, setConIntro] = useState(() => !yo && !tieneBandera('intro'));
+  const verIntro = useCallback(() => setConIntro(true), []);
 
   if (carga.tipo === 'cargando') return <Cargando />;
   if (carga.tipo === 'error') return <Centro><Logo tamano={110} /><h1>{di('Se ha ido la luz en el estadio', 'Argia joan da estadioan')}</h1><p>{di('No hay forma de conectar con la base de datos. Comprueba la conexión y vuelve a intentarlo.', 'Ezin da datu-basearekin konektatu. Egiaztatu konexioa eta saiatu berriro.')}</p><Boton onClick={() => location.reload()}>{di('Reintentar', 'Saiatu berriro')}</Boton></Centro>;
@@ -108,11 +109,10 @@ function ConSala() {
         {estado.tipo === 'intruso' ? <Intruso uid={estado.uid} /> : <Boton chico tono="gris" onClick={entrar}>{di('Soy de la organización', 'Antolatzailea naiz')}</Boton>}</Centro>
     );
   }
-  const conIntro = !introVista || repetirIntro;
   return (
     <>
-      {yo ? <Dentro verIntro={verIntro} /> : introVista && <QuienEres />}
-      <AnimatePresence>{conIntro && <Intro key="intro" alAcabar={() => { ponerBandera('intro'); setRepetirIntro(false); }} />}</AnimatePresence>
+      {yo ? <Dentro verIntro={verIntro} /> : !conIntro && <QuienEres />}
+      <AnimatePresence>{conIntro && <Intro key="intro" alAcabar={() => setConIntro(false)} />}</AnimatePresence>
     </>
   );
 }

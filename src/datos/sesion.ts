@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { IDS, type AtletaId, type TipoPropuesta } from '../nucleo/tipos';
 import { idioma } from '../nucleo/idioma';
+import { instalada } from './entorno';
 
 /** Preferencias guardadas en este dispositivo. */
 const oyentes = new Set<() => void>();
@@ -21,10 +22,21 @@ const suscribir = (f: () => void) => {
 };
 const useClave = (k: string) => useSyncExternalStore(suscribir, () => leer(k));
 
-/* Código de la sala: viaja detrás de la almohadilla, que el navegador nunca envía al servidor. */
+/**
+ * Código de la sala: viaja detrás de la almohadilla, que el navegador nunca envía al servidor.
+ * Cuando ya has dicho quién eres, la dirección lo lleva al final (#codigo.a1). Es por el iPhone: la app de
+ * la pantalla de inicio no comparte memoria con Safari y, si no, al estrenar el icono preguntaría otra vez.
+ */
+const DIRECCION = /^([\w-]{6,80})(?:\.(a[1-4]))?$/;
+const partes = (texto: string) => DIRECCION.exec(texto.trim().split('#').at(-1)!.trim());
+/** El código que hay en un enlace pegado, o en el código a secas. */
+export const codigoDe = (texto: string) => partes(texto)?.[1] ?? null;
 const recogerEnlace = () => {
-  const c = decodeURIComponent(location.hash.slice(1)).trim();
-  if (/^[\w-]{6,80}$/.test(c) && c !== leer('codigo')) escribir('codigo', c);
+  const [, codigo, quien] = partes(decodeURIComponent(location.hash.slice(1))) ?? [];
+  if (!codigo) return;
+  if (codigo !== leer('codigo')) escribir('codigo', codigo);
+  // Solo se hace caso desde el icono: si alguien copia su dirección y la manda, quien la abra no pasa a ser él.
+  if (quien && !leer('yo') && instalada()) escribir('yo', quien);
 };
 recogerEnlace();
 window.addEventListener('hashchange', recogerEnlace);
@@ -32,9 +44,10 @@ window.addEventListener('hashchange', recogerEnlace);
 const base = new URL(import.meta.env.BASE_URL, location.origin).href;
 export const enlaceMovil = (codigo: string) => `${base}#${codigo}`;
 export const enlaceTv = (codigo: string) => `${base}tv/${idioma === 'es' ? '?idioma=es' : ''}#${codigo}`;
-/** Deja siempre el código en la dirección: así "Añadir a pantalla de inicio" en iPhone lo conserva. */
-export const fijarEnlace = (codigo: string) => {
-  if (location.hash.slice(1) !== codigo) history.replaceState(history.state, '', `${location.pathname}${location.search}#${codigo}`);
+/** Deja siempre el código y el atleta en la dirección: así "Añadir a pantalla de inicio" en iPhone los conserva. */
+export const fijarEnlace = (codigo: string, yo: AtletaId | null = null) => {
+  const final = yo ? `${codigo}.${yo}` : codigo;
+  if (location.hash.slice(1) !== final) history.replaceState(history.state, '', `${location.pathname}${location.search}#${final}`);
 };
 
 export const useCodigo = () => useClave('codigo');
@@ -48,9 +61,12 @@ export const useYo = (): AtletaId | null => {
   const v = useClave('yo');
   return IDS.includes(v as AtletaId) ? (v as AtletaId) : null;
 };
-export const guardarYo = (a: AtletaId | null) => escribir('yo', a);
+export const guardarYo = (a: AtletaId | null) => {
+  escribir('yo', a);
+  // Que el navegador no lo borre por falta de sitio. Firefox lo preguntaría con una ventana: ahí no.
+  if (a && !/firefox/i.test(navigator.userAgent)) void navigator.storage?.persist?.().catch(() => {});
+};
 
-export const useBandera = (k: string) => useClave(k) === '1';
 export const ponerBandera = (k: string, v = true) => escribir(k, v ? '1' : null);
 export const tieneBandera = (k: string) => leer(k) === '1';
 

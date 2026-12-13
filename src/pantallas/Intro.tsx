@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAlmacen } from '../datos/almacen';
+import { ponerBandera } from '../datos/sesion';
 import { CONFIG } from '../config';
 import { IDS } from '../nucleo/tipos';
 import { Avatar, Boton } from '../ui/basicos';
@@ -15,6 +16,8 @@ export function Intro({ alAcabar }: { alAcabar: () => void }) {
   const { atleta } = useAlmacen();
   const [escena, setEscena] = useState(0);
   const reducido = useReducedMotion();
+  // Vista desde que empieza: si cierras la app a la mitad, no te la vuelve a poner.
+  useEffect(() => ponerBandera('intro'), []);
   useEffect(() => {
     if (escena === 5) confeti({ y: 0.5, cantidad: 90 });
     const t = setTimeout(() => (escena < 5 ? setEscena(escena + 1) : alAcabar()), TIEMPOS[escena]);

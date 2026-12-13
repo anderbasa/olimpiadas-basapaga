@@ -1,5 +1,5 @@
 // Arranca el simulador de Firebase y la web, recorre las olimpiadas enteras y lo apaga todo.
-//   npm run test:completo            → en castellano (flujo) y en euskera
+//   npm run test:completo            → en castellano (flujo), perfil y deshacer (cambios) y en euskera
 //   npm run test:completo -- euskara → solo uno
 import { spawn, spawnSync } from 'node:child_process';
 
@@ -13,7 +13,7 @@ const esperar = async (url) => {
   throw new Error(`No responde ${url}`);
 };
 
-const guiones = process.argv.length > 2 ? process.argv.slice(2) : ['flujo', 'euskara'];
+const guiones = process.argv.length > 2 ? process.argv.slice(2) : ['flujo', 'cambios', 'euskara'];
 let codigo = 1;
 try {
   arrancar('npm run simulador');

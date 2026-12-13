@@ -25,4 +25,6 @@ export const IcoSonido = () => <Icono><path d="M4 9.500v5h3.500L12 18.500v-13L7.
 export const IcoSilencio = () => <Icono><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" /><path d="M16 9.500l5 5M21 9.500l-5 5" /></Icono>;
 export const IcoCandado = () => <Icono strokeWidth={2.2}><rect x="5" y="11" width="14" height="9" rx="2.500" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Icono>;
 export const IcoLapiz = () => <Icono strokeWidth={2.1}><path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19z" /></Icono>;
+export const IcoDeshacer = () => <Icono strokeWidth={2.2}><path d="M8.500 5 4 9.500 8.500 14" /><path d="M4.500 9.500H14a5.250 5.250 0 0 1 0 10.500H9" /></Icono>;
+export const IcoPapelera = () => <Icono strokeWidth={2}><path d="M4.500 7h15M9.500 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.500 7l.8 11.600A1.500 1.500 0 0 0 8.800 20h6.400a1.500 1.500 0 0 0 1.500-1.400L17.500 7" /></Icono>;
 export const IcoPantalla = () => <Icono strokeWidth={2}><path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15" /></Icono>;

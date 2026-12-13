@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { entrarComoAdmin, prepararAdmin, salirDeAdmin, useAdmin } from '../datos/admin';
 import { useAlmacen } from '../datos/almacen';
+import { instalada } from '../datos/entorno';
 import { enlaceMovil, enlaceTv, guardarYo, useYo } from '../datos/sesion';
 import { CONFIG } from '../config';
 import { avisar, intentar } from '../ui/avisos';
@@ -13,7 +14,6 @@ import { cambiarIdioma, di, idioma } from '../nucleo/idioma';
 interface EventoInstalar extends Event { prompt: () => Promise<void> }
 let instalador: EventoInstalar | null = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalador = e as EventoInstalar; });
-const instalada = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
 export async function copiar(texto: string, hecho: string) {
   try { await navigator.clipboard.writeText(texto); avisar(hecho, { icono: '📋' }); } catch { avisar(texto, { dura: 12000, icono: '📋' }); }
@@ -36,7 +36,6 @@ export function Mas({ verIntro, verCeremonia }: { verIntro: () => void; verCerem
         <Tarjeta>
           <div className="fila" style={{ padding: 16 }}>
             <Avatar id={yo} t={58} /><span className="crece"><b className="corta" style={{ display: 'block', fontSize: '1.1875rem', letterSpacing: '-.02em' }}>{s.atleta(yo).nombre}</b><span className="mini suave">{esAdmin ? di('Atleta y organización', 'Atleta eta antolatzailea') : di('Este móvil es tuyo', 'Mugikor hau zurea da')}</span></span>
-            <Boton chico tono="gris" onClick={async () => { if (await nav.confirmar({ titulo: di('¿Cambiar de atleta?', 'Atletaz aldatu?'), texto: di('Los resultados que apuntes llevarán el nombre de quien elijas.', 'Apuntatzen dituzun emaitzek aukeratzen duzunaren izena eramango dute.'), aceptar: di('Cambiar', 'Aldatu') })) guardarYo(null); }}>{di('No soy yo', 'Ez naiz ni')}</Boton>
           </div>
         </Tarjeta>
       )}
@@ -68,7 +67,8 @@ export function Mas({ verIntro, verCeremonia }: { verIntro: () => void; verCerem
         {esAdmin ? <Boton chico tono="gris" onClick={() => intentar(salirDeAdmin)}>{di('Salir de la organización', 'Irten antolakuntzatik')}</Boton>
           : <Boton chico tono="gris" disabled={estado.tipo === 'comprobando'} onPointerDown={prepararAdmin} onClick={entrar}>{estado.tipo === 'comprobando' ? di('Comprobando…', 'Egiaztatzen…') : di('Soy de la organización', 'Antolatzailea naiz')}</Boton>}
         {estado.tipo === 'intruso' && <Intruso uid={estado.uid} />}
-        <p className="mini suave" style={{ marginTop: 10 }}>{CONFIG.nombre}, {CONFIG.edicion}</p>
+        {yo && <button type="button" className="suave mini" style={{ padding: 10 }} onClick={async () => { if (await nav.confirmar({ titulo: di('¿Cambiar de atleta?', 'Atletaz aldatu?'), texto: di('Los resultados que apuntes llevarán el nombre de quien elijas.', 'Apuntatzen dituzun emaitzek aukeratzen duzunaren izena eramango dute.'), aceptar: di('Cambiar', 'Aldatu') })) guardarYo(null); }}>{di(`¿No eres ${s.atleta(yo).nombre}?`, `Ez zara ${s.atleta(yo).nombre}?`)}</button>}
+        <p className="mini suave" style={{ marginTop: 4 }}>{CONFIG.nombre}, {CONFIG.edicion}</p>
       </div>
     </Pantalla>
   );

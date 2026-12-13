@@ -9,15 +9,16 @@ import { confeti } from './confeti';
 import { Avatar, Boton, REBOTE } from './basicos';
 import { di } from '../nucleo/idioma';
 
-interface Mensaje { clave: number; icono: ReactNode; titular?: string; texto: string }
+interface Accion { texto: string; hacer: () => void }
+interface Mensaje { clave: number; icono: ReactNode; titular?: string; texto: string; accion?: Accion }
 let cola: Mensaje[] = [];
 let siguiente = 0;
 let pintar: (m: Mensaje[]) => void = () => {};
 
-/** Aviso breve que baja desde arriba. Se quita solo o al tocarlo. */
-export function avisar(texto: string, { icono = '✅' as ReactNode, titular = undefined as string | undefined, dura = 3600 } = {}) {
+/** Aviso breve que baja desde arriba. Se quita solo o al tocarlo. Puede llevar un botón, como «Deshacer». */
+export function avisar(texto: string, { icono = '✅', titular, accion, dura = accion ? 8000 : 3600 }: { icono?: ReactNode; titular?: string; accion?: Accion; dura?: number } = {}) {
   const clave = ++siguiente;
-  cola = [...cola.slice(-1), { clave, icono, titular, texto }];
+  cola = [...cola.slice(-1), { clave, icono, titular, texto, accion }];
   pintar(cola);
   setTimeout(() => quitar(clave), dura);
 }
@@ -44,11 +45,12 @@ export function Avisos() {
     <div className="avisos" role="status" aria-live="polite">
       <AnimatePresence mode="popLayout">
         {lista.map((m) => (
-          <motion.button key={m.clave} layout className="aviso" onClick={() => quitar(m.clave)}
+          <motion.div key={m.clave} layout className="aviso" onClick={() => quitar(m.clave)}
             initial={{ opacity: 0, y: -70, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -50, scale: 0.88 }} transition={REBOTE}>
             {typeof m.icono === 'string' ? <span className="emoji">{m.icono}</span> : m.icono}
             <span>{m.titular && <b>{m.titular}</b>}{m.texto}</span>
-          </motion.button>
+            {m.accion && <button type="button" className="accion pulsable" onClick={m.accion.hacer}>{m.accion.texto}</button>}
+          </motion.div>
         ))}
       </AnimatePresence>
     </div>
@@ -77,7 +79,8 @@ export function useLogrosNuevos(dura = 4200) {
     const vistos = leerJson<string[] | null>(guardado, null);
     if (vistos) {
       const nuevos = logros.filter((l) => !vistos.includes(`${l.atleta}:${l.logro}`));
-      if (nuevos.length) setPendientes((p) => [...p, ...nuevos].slice(-6));
+      // Si se deshace el resultado que lo dio, el logro que esperaba turno ya no sale.
+      setPendientes((p) => { const siguen = p.filter((l) => claves.includes(`${l.atleta}:${l.logro}`)); return nuevos.length || siguen.length < p.length ? [...siguen, ...nuevos].slice(-6) : p; });
     }
     // Se guardan los actuales, no la suma: si se borra un resultado, el logro se puede volver a ganar.
     if (!vistos || vistos.join() !== claves.join()) guardarJson(guardado, claves);
